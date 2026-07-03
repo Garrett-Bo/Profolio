@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,6 +11,9 @@
     <!-- GSAP & ScrollTrigger CDNs -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <!-- Lenis Smooth Scrolling CDN -->
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
 
     <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -34,13 +37,29 @@
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
 
-      body {
+      html, body {
         font-family: 'Plus Jakarta Sans', sans-serif;
         background-color: #f8f7f2; /* Warm Editorial Cream */
         color: #1a1a1a; /* Ink Charcoal */
         overflow-x: hidden;
-        overscroll-behavior: none; /* Prevent trackpad swipe navigation (back/forward/pull-to-refresh) */
-        scroll-behavior: smooth;
+        overscroll-behavior-x: none; /* Prevent trackpad swipe navigation (back page) */
+      }
+
+      /* Lenis Base CSS */
+      html.lenis, html.lenis body {
+        height: auto;
+      }
+      .lenis.lenis-smooth {
+        scroll-behavior: auto !important;
+      }
+      .lenis.lenis-smooth [data-lenis-prevent] {
+        overscroll-behavior: contain;
+      }
+      .lenis.lenis-stopped {
+        overflow: hidden;
+      }
+      .lenis.lenis-smooth iframe {
+        pointer-events: none;
       }
 
       /* Custom Scrollbar */
@@ -60,6 +79,12 @@
 
       ::-webkit-scrollbar-thumb:hover {
         background: #1a1a1a;
+      }
+
+      /* Highlight Selection */
+      ::selection {
+        background-color: #8B5CF6;
+        color: #ffffff;
       }
 
       /* Custom Editorial Styling Utilities */
@@ -107,6 +132,21 @@
   </head>
   <body class="relative min-h-screen bg-[#f8f7f2] text-[#1a1a1a] overflow-x-hidden antialiased">
 
+    <!-- Elegant Preloader -->
+    <div id="elegant-preloader" class="fixed inset-0 z-[100000] bg-[#f8f7f2] flex flex-col items-center justify-center transition-all duration-1000">
+      <div class="flex flex-col items-center gap-6">
+        <div class="w-16 h-16 rounded-xl bg-[#1a1a1a] flex items-center justify-center text-[#f8f7f2] font-semibold text-2xl shadow-2xl relative overflow-hidden" style="font-family: 'Playfair Display', serif;">
+          <div class="absolute inset-0 bg-gradient-to-tr from-[#F97316]/20 to-[#8B5CF6]/20 animate-pulse"></div>
+          <span class="relative z-10">BB</span>
+        </div>
+        <div class="flex gap-2.5">
+          <div class="w-1.5 h-1.5 rounded-full bg-[#1a1a1a] animate-bounce" style="animation-delay: 0s;"></div>
+          <div class="w-1.5 h-1.5 rounded-full bg-[#1a1a1a] animate-bounce" style="animation-delay: 0.15s;"></div>
+          <div class="w-1.5 h-1.5 rounded-full bg-[#1a1a1a] animate-bounce" style="animation-delay: 0.3s;"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- 
       -----------------------------------------------------------------------------
       BACKGROUND VISUAL GRAPH - INTERACTIVE CANVAS & GLOW ELEMENTS
@@ -122,6 +162,9 @@
       <div class="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] rounded-full bg-gradient-to-tr from-[#1a1a1a]/3 to-transparent blur-[120px]"></div>
       <div class="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[70vw] h-[70vw] rounded-full bg-gradient-to-tr from-[#8B5CF6]/5 to-transparent blur-[160px]"></div>
     </div>
+
+    <!-- Scroll Progress Bar -->
+    <div class="fixed top-0 left-0 h-[2px] bg-gradient-to-r from-[#8B5CF6] to-[#F97316] w-0 transition-all duration-75 origin-left z-[100]" id="scroll-progress"></div>
 
     <!-- Modern floating top bar for immersive brand context -->
     <header class="fixed top-0 left-0 w-full z-50 px-6 py-4 md:px-12 flex justify-between items-center backdrop-blur-md bg-[#f8f7f2]/70 border-b border-[#1a1a1a]/10">
@@ -1056,27 +1099,32 @@
         <div class="flex flex-col sm:flex-row items-center gap-4">
           <a 
             href="mailto:bo.garrett.bo@gmail.com"
-            class="bg-[#1a1a1a] hover:bg-black text-white text-sm font-semibold tracking-wide uppercase px-8 py-4 rounded-full transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-3 w-full sm:w-auto transform hover:-translate-y-0.5"
+            class="magnetic-btn bg-[#1a1a1a] hover:bg-black text-white text-sm font-semibold tracking-wide uppercase px-8 py-4 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-3 w-full sm:w-auto"
             style="font-family: 'Playfair Display', serif;"
           >
-            <i data-lucide="send" class="w-4 h-4"></i>
-            <span>Email Coordination</span>
+            <i data-lucide="send" class="w-4 h-4 pointer-events-none"></i>
+            <span class="pointer-events-none">Email Coordination</span>
           </a>
           
           <a 
             href="https://www.linkedin.com/in/bo-garrett/"
             target="_blank"
             rel="noopener noreferrer"
-            class="bg-white hover:bg-zinc-50 text-zinc-800 border border-[#1a1a1a]/20 text-sm font-semibold tracking-wide uppercase px-8 py-4 rounded-full transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-3 w-full sm:w-auto transform hover:-translate-y-0.5"
+            class="magnetic-btn bg-white hover:bg-zinc-50 text-zinc-800 border border-[#1a1a1a]/20 text-sm font-semibold tracking-wide uppercase px-8 py-4 rounded-full transition-all duration-300 shadow-sm hover:shadow-md flex items-center justify-center gap-3 w-full sm:w-auto"
             style="font-family: 'Playfair Display', serif;"
           >
-            <i data-lucide="external-link" class="w-4 h-4"></i>
-            <span>Connect on LinkedIn</span>
+            <i data-lucide="external-link" class="w-4 h-4 pointer-events-none"></i>
+            <span class="pointer-events-none">Connect on LinkedIn</span>
           </a>
         </div>
 
       </div>
     </section>
+
+    <!-- Scroll To Top Button -->
+    <button id="scroll-to-top" class="fixed bottom-8 right-8 z-[90] w-12 h-12 rounded-full bg-[#1a1a1a] text-white flex items-center justify-center shadow-2xl opacity-0 translate-y-10 pointer-events-none transition-all duration-500 hover:scale-110 hover:bg-[#8B5CF6]">
+      <i data-lucide="arrow-up" class="w-5 h-5"></i>
+    </button>
 
     <!-- 
       -----------------------------------------------------------------------------
@@ -1092,8 +1140,8 @@
     </footer>
 
     <!-- Creative Animated Cursor Elements -->
-    <div id="creative-cursor-ring" class="pointer-events-none fixed left-0 top-0 w-8 h-8 md:w-10 md:h-10 border border-[#F97316]/60 rounded-full z-[9999] opacity-0 hidden sm:flex items-center justify-center transition-colors duration-300 pointer-events-none mix-blend-difference"></div>
-    <div id="creative-cursor-dot" class="pointer-events-none fixed left-0 top-0 w-1.5 h-1.5 md:w-2 md:h-2 bg-[#8B5CF6] rounded-full z-[10000] opacity-0 hidden sm:block pointer-events-none mix-blend-difference"></div>
+    <div id="creative-cursor-ring" class="pointer-events-none fixed left-0 top-0 w-8 h-8 md:w-10 md:h-10 border-2 border-white rounded-full z-[9999] opacity-0 hidden sm:flex items-center justify-center transition-colors duration-300 pointer-events-none mix-blend-difference"></div>
+    <div id="creative-cursor-dot" class="pointer-events-none fixed left-0 top-0 w-1.5 h-1.5 md:w-2 md:h-2 bg-white rounded-full z-[10000] opacity-0 hidden sm:block pointer-events-none mix-blend-difference"></div>
 
     <!-- Interactive Client-side Script Controls -->
     <script>
@@ -1105,6 +1153,23 @@
 
       // Ensure single-file is fully ready
       window.addEventListener('DOMContentLoaded', () => {
+        // Initialize Lenis for buttery smooth scrolling
+        const lenis = new Lenis({
+          duration: 1.2,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          direction: 'vertical',
+          gestureDirection: 'vertical',
+          smooth: true,
+          smoothTouch: false,
+        });
+        window.lenis = lenis; // Expose globally for buttons
+
+        // Integrate Lenis with GSAP ScrollTrigger
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time)=>{
+          lenis.raf(time * 1000);
+        });
+        gsap.ticker.lagSmoothing(0, 0);
 
         // -------------------------------------------------------------
         // Dark Mode Toggle Logic
@@ -1163,14 +1228,62 @@
             const clickables = document.querySelectorAll('a, button, .magnetic-card');
             clickables.forEach(el => {
               el.addEventListener('mouseenter', () => {
-                gsap.to(cursorRing, { scale: 1.5, borderColor: '#8B5CF6', backgroundColor: 'rgba(139, 92, 246, 0.1)', duration: 0.3 });
+                gsap.to(cursorRing, { scale: 1.5, borderColor: '#ffffff', backgroundColor: 'rgba(255, 255, 255, 0.2)', duration: 0.3 });
                 gsap.to(cursorDot, { scale: 0, duration: 0.3 });
               });
               el.addEventListener('mouseleave', () => {
-                gsap.to(cursorRing, { scale: 1, borderColor: 'rgba(249, 115, 22, 0.6)', backgroundColor: 'transparent', duration: 0.3 });
+                gsap.to(cursorRing, { scale: 1, borderColor: '#ffffff', backgroundColor: 'transparent', duration: 0.3 });
                 gsap.to(cursorDot, { scale: 1, duration: 0.3 });
               });
             });
+
+            // Magnetic Buttons Logic
+            const magneticBtns = document.querySelectorAll('.magnetic-btn');
+            magneticBtns.forEach(btn => {
+              btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = (e.clientX - rect.left - rect.width / 2) * 0.4;
+                const y = (e.clientY - rect.top - rect.height / 2) * 0.4;
+                gsap.to(btn, { x, y, duration: 0.5, ease: 'power3.out' });
+              });
+              btn.addEventListener('mouseleave', () => {
+                gsap.to(btn, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.3)' });
+              });
+            });
+
+            // Scroll to Top Button Logic
+            const scrollTopBtn = document.getElementById('scroll-to-top');
+            const scrollProgress = document.getElementById('scroll-progress');
+            
+            window.addEventListener('scroll', () => {
+              // Update Scroll to Top Button
+              if (scrollTopBtn) {
+                if (window.scrollY > 300) {
+                  scrollTopBtn.classList.remove('opacity-0', 'translate-y-10', 'pointer-events-none');
+                  scrollTopBtn.classList.add('opacity-100', 'translate-y-0');
+                } else {
+                  scrollTopBtn.classList.add('opacity-0', 'translate-y-10', 'pointer-events-none');
+                  scrollTopBtn.classList.remove('opacity-100', 'translate-y-0');
+                }
+              }
+
+              // Update Scroll Progress Bar
+              if (scrollProgress) {
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollPercent = (window.scrollY / docHeight) * 100;
+                scrollProgress.style.width = scrollPercent + '%';
+              }
+            });
+
+            if (scrollTopBtn) {
+              scrollTopBtn.addEventListener('click', () => {
+                if (window.lenis) {
+                  window.lenis.scrollTo(0, { duration: 1.5 });
+                } else {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              });
+            }
             
             // Adjust dark mode logic to update cursor color if necessary
             // Here mix-blend-difference is applied so it naturally works well on light and dark.
@@ -1355,24 +1468,57 @@
         // -------------------------------------------------------------
         // Hero Entrance Title reveal (Splits equivalent sequence)
         // -------------------------------------------------------------
-        const tl = gsap.timeline();
+        const heroTl = gsap.timeline({ paused: true });
 
-        tl.fromTo('.reveal-badge', 
+        heroTl.fromTo('.reveal-badge', 
           { opacity: 0, y: -20, scale: 0.95 },
           { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: 'power3.out' }
         );
 
-        tl.fromTo('.reveal-word',
+        heroTl.fromTo('.reveal-word',
           { opacity: 0, y: 40, rotateX: -15 },
           { opacity: 1, y: 0, rotateX: 0, duration: 1.2, stagger: 0.08, ease: 'power4.out' },
           '-=0.5'
         );
 
-        tl.fromTo('.reveal-sub',
+        heroTl.fromTo('.reveal-sub',
           { opacity: 0, y: 20 },
           { opacity: 1, y: 0, duration: 1.0, stagger: 0.15, ease: 'power3.out' },
           '-=0.7'
         );
+
+        heroTl.fromTo('#brand-signature',
+          { opacity: 0, x: -20 },
+          { opacity: 1, x: 0, duration: 0.8, ease: 'power2.out' },
+          '-=0.8'
+        );
+
+        // Preloader Logic
+        const initPreloader = () => {
+          const preloader = document.getElementById('elegant-preloader');
+          if (preloader && !preloader.dataset.hidden) {
+            preloader.dataset.hidden = 'true';
+            setTimeout(() => {
+              preloader.style.opacity = '0';
+              setTimeout(() => {
+                preloader.style.display = 'none';
+                heroTl.play();
+                ScrollTrigger.refresh();
+              }, 1000);
+            }, 500); // Small initial delay to show logo
+          } else if (!preloader) {
+            heroTl.play();
+            ScrollTrigger.refresh();
+          }
+        };
+
+        if (document.readyState === 'complete') {
+          initPreloader();
+        } else {
+          window.addEventListener('load', initPreloader);
+          // Fallback just in case load event gets dropped/delayed
+          setTimeout(initPreloader, 3000);
+        }
 
         // -------------------------------------------------------------
         // Pinned Horizontal Scrub Gallery & Project Highlight Scrolling
@@ -1547,6 +1693,81 @@
             }
           );
         }
+
+        // -------------------------------------------------------------
+        // Cipher Text Reveal for Tech Tags
+        // -------------------------------------------------------------
+        const techTags = document.querySelectorAll('.flex-wrap > span.font-mono');
+        const cipherLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+
+        techTags.forEach(el => {
+          const originalText = el.innerText;
+          
+          ScrollTrigger.create({
+            trigger: el,
+            start: "top 95%",
+            onEnter: () => {
+              let iterations = 0;
+              const interval = setInterval(() => {
+                el.innerText = originalText.split("").map((letter, index) => {
+                  if (index < iterations) return originalText[index];
+                  return cipherLetters[Math.floor(Math.random() * cipherLetters.length)];
+                }).join("");
+                
+                if (iterations >= originalText.length) {
+                  clearInterval(interval);
+                  el.innerText = originalText;
+                }
+                iterations += 1/2; 
+              }, 30);
+            },
+            once: true
+          });
+        });
+
+        // -------------------------------------------------------------
+        // Subtle Sound Design (Web Audio API)
+        // -------------------------------------------------------------
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+          if (!audioCtx && AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+
+        function playHoverSound() {
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          
+          const osc = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+          
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(800, audioCtx.currentTime); 
+          osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+          
+          gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+          gainNode.gain.linearRampToValueAtTime(0.03, audioCtx.currentTime + 0.01);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+          
+          osc.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.05);
+        }
+
+        document.querySelectorAll('a, button, .magnetic-card, .magnetic-btn, .hover-sound').forEach(el => {
+          el.addEventListener('mouseenter', () => {
+            initAudio();
+            playHoverSound();
+          });
+        });
+
+        document.addEventListener('click', initAudio, { once: true });
+        document.addEventListener('mousemove', initAudio, { once: true }); // A lot of browsers accept mousemove for resuming now if preceded by interaction.
 
       });
     </script>
