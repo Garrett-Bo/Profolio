@@ -41,7 +41,6 @@
         font-family: 'Plus Jakarta Sans', sans-serif;
         background-color: #f8f7f2; /* Warm Editorial Cream */
         color: #1a1a1a; /* Ink Charcoal */
-        overflow-x: hidden;
         overscroll-behavior-x: none; /* Prevent trackpad swipe navigation (back page) */
       }
 
@@ -113,6 +112,15 @@
         transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
       }
 
+      /* Infinite Marquee Animation */
+      @keyframes marquee {
+        0% { transform: translateX(0%); }
+        100% { transform: translateX(-50%); }
+      }
+      .animate-marquee {
+        animation: marquee 25s linear infinite;
+      }
+
       /* Hide Native Cursor when JS is active */
       .hide-native-cursor,
       .hide-native-cursor * {
@@ -130,7 +138,8 @@
       }
     </style>
   </head>
-  <body class="relative min-h-screen bg-[#f8f7f2] text-[#1a1a1a] overflow-x-hidden antialiased">
+  <body class="relative min-h-screen bg-[#f8f7f2] text-[#1a1a1a] antialiased w-full">
+    <div id="smooth-wrapper" class="w-full overflow-clip">
 
     <!-- Elegant Preloader -->
     <div id="elegant-preloader" class="fixed inset-0 z-[100000] bg-[#f8f7f2] flex flex-col items-center justify-center transition-all duration-1000">
@@ -146,6 +155,9 @@
         </div>
       </div>
     </div>
+
+    <!-- Animated Cinematic Grain Overlay -->
+    <div class="pointer-events-none fixed inset-0 z-[9990] opacity-[0.035] mix-blend-difference" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E');"></div>
 
     <!-- 
       -----------------------------------------------------------------------------
@@ -183,9 +195,17 @@
           <a href="#about" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Coordinates</a>
           <a href="#toolkit" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Toolkit</a>
           <a href="#projects" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Timeline</a>
-          <a href="#education" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Coordinates</a>
-          <a href="#contact" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Contact & Links</a>
+          <a href="#education" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Education</a>
+          <a href="#contact" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Contact</a>
         </nav>
+        
+        <div class="hidden lg:flex items-center gap-2 pl-6 border-l border-[#1a1a1a]/10">
+          <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+          <div class="flex flex-col">
+            <span class="text-[10px] font-mono text-[#1a1a1a]/70 uppercase tracking-widest leading-none">Singapore (SGT)</span>
+            <span id="live-time" class="text-xs font-mono font-semibold text-[#1a1a1a] tracking-tight mt-0.5">--:--:--</span>
+          </div>
+        </div>
 
         <button 
           id="dark-mode-toggle"
@@ -256,6 +276,23 @@
         <span>PORT_STATUS // LIVE_GRID</span>
       </div>
     </section>
+
+    <!-- Infinite Marquee Ticker -->
+    <div class="w-full bg-[#1a1a1a] text-[#f8f7f2] py-4 overflow-hidden border-y border-[#1a1a1a]/10 relative z-20 flex items-center">
+      <div class="whitespace-nowrap font-mono text-[11px] tracking-[0.2em] uppercase flex items-center shrink-0 w-max animate-marquee">
+        <!-- We repeat the span to create an infinite loop effect -->
+        <span class="mx-4 flex items-center gap-4">CREATIVE PROJECT COORDINATOR <i data-lucide="plus" class="w-3 h-3 text-[#F97316]"></i></span>
+        <span class="mx-4 flex items-center gap-4">ODOO ERP EXPERT <i data-lucide="plus" class="w-3 h-3 text-[#8B5CF6]"></i></span>
+        <span class="mx-4 flex items-center gap-4">BUSINESS ANALYST <i data-lucide="plus" class="w-3 h-3 text-[#F97316]"></i></span>
+        <span class="mx-4 flex items-center gap-4">UI/UX DESIGN VALIDATION <i data-lucide="plus" class="w-3 h-3 text-[#8B5CF6]"></i></span>
+        <span class="mx-4 flex items-center gap-4">SYSTEM ARCHITECTURE <i data-lucide="plus" class="w-3 h-3 text-[#F97316]"></i></span>
+        <span class="mx-4 flex items-center gap-4">CREATIVE PROJECT COORDINATOR <i data-lucide="plus" class="w-3 h-3 text-[#8B5CF6]"></i></span>
+        <span class="mx-4 flex items-center gap-4">ODOO ERP EXPERT <i data-lucide="plus" class="w-3 h-3 text-[#F97316]"></i></span>
+        <span class="mx-4 flex items-center gap-4">BUSINESS ANALYST <i data-lucide="plus" class="w-3 h-3 text-[#8B5CF6]"></i></span>
+        <span class="mx-4 flex items-center gap-4">UI/UX DESIGN VALIDATION <i data-lucide="plus" class="w-3 h-3 text-[#F97316]"></i></span>
+        <span class="mx-4 flex items-center gap-4">SYSTEM ARCHITECTURE <i data-lucide="plus" class="w-3 h-3 text-[#8B5CF6]"></i></span>
+      </div>
+    </div>
 
     <!-- 
       -----------------------------------------------------------------------------
@@ -1143,6 +1180,8 @@
     <div id="creative-cursor-ring" class="pointer-events-none fixed left-0 top-0 w-8 h-8 md:w-10 md:h-10 border-2 border-white rounded-full z-[9999] opacity-0 hidden sm:flex items-center justify-center transition-colors duration-300 pointer-events-none mix-blend-difference"></div>
     <div id="creative-cursor-dot" class="pointer-events-none fixed left-0 top-0 w-1.5 h-1.5 md:w-2 md:h-2 bg-white rounded-full z-[10000] opacity-0 hidden sm:block pointer-events-none mix-blend-difference"></div>
 
+    </div> <!-- Close smooth-wrapper -->
+
     <!-- Interactive Client-side Script Controls -->
     <script>
       // Register ScrollTrigger with GSAP on load
@@ -1373,7 +1412,7 @@
               vx: (Math.random() - 0.5) * 0.4,
               vy: (Math.random() - 0.5) * 0.4,
               radius: Math.random() * 2 + 1,
-              color: Math.random() > 0.5 ? 'rgba(26, 26, 26, 0.08)' : 'rgba(139, 92, 246, 0.12)'
+              color: Math.random() > 0.5 ? 'rgba(249, 115, 22, 0.05)' : 'rgba(139, 92, 246, 0.05)'
             });
           }
 
@@ -1390,7 +1429,7 @@
             ctx.clearRect(0, 0, width, height);
 
             // Sleek structural grids
-            ctx.strokeStyle = 'rgba(26, 26, 26, 0.025)';
+            ctx.strokeStyle = 'rgba(249, 115, 22, 0.015)';
             ctx.lineWidth = 1;
             const gridSize = 80;
             for (let x = 0; x < width; x += gridSize) {
@@ -1438,7 +1477,7 @@
                 const dist = Math.sqrt(dx * dx + dy * dy);
 
                 if (dist < 180) {
-                  ctx.strokeStyle = `rgba(26, 26, 26, ${0.04 * (1 - dist / 180)})`;
+                  ctx.strokeStyle = `rgba(139, 92, 246, ${0.03 * (1 - dist / 180)})`;
                   ctx.lineWidth = 0.5;
                   ctx.beginPath();
                   ctx.moveTo(p.x, p.y);
@@ -1446,12 +1485,28 @@
                   ctx.stroke();
                 }
               }
+
+              // Connect to mouse for that cool node-network tech effect
+              if (mouseX > 0 && mouseY > 0) {
+                const mDx = p.x - mouseX;
+                const mDy = p.y - mouseY;
+                const mDist = Math.sqrt(mDx * mDx + mDy * mDy);
+                
+                if (mDist < 250) {
+                  ctx.strokeStyle = `rgba(249, 115, 22, ${0.08 * (1 - mDist / 250)})`;
+                  ctx.lineWidth = 1;
+                  ctx.beginPath();
+                  ctx.moveTo(p.x, p.y);
+                  ctx.lineTo(mouseX, mouseY);
+                  ctx.stroke();
+                }
+              }
             });
 
             if (mouseX > 0 && mouseY > 0) {
               const auraRad = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, 300);
-              auraRad.addColorStop(0, 'rgba(139, 92, 246, 0.015)');
-              auraRad.addColorStop(0.5, 'rgba(26, 26, 26, 0.005)');
+              auraRad.addColorStop(0, 'rgba(139, 92, 246, 0.05)');
+              auraRad.addColorStop(0.5, 'rgba(249, 115, 22, 0.02)');
               auraRad.addColorStop(1, 'rgba(0,0,0,0)');
               ctx.fillStyle = auraRad;
               ctx.beginPath();
@@ -1542,6 +1597,16 @@
               end: () => `+=${getScrollAmount()}`,
               invalidateOnRefresh: true,
               anticipatePin: 1,
+              onUpdate: (self) => {
+                // Creative Parallax on the glow orbs inside the cards
+                gsap.to('.absolute.rounded-full.blur-\\[100px\\]', {
+                  x: () => self.progress * 150,
+                  y: () => self.progress * 50,
+                  rotation: () => self.progress * 45,
+                  duration: 0.5,
+                  ease: 'power1.out'
+                });
+              },
               onEnter: () => {
                 const hint = document.getElementById('horizontal-scroll-hint');
                 if (hint && !hint.dataset.shown) {
@@ -1634,8 +1699,10 @@
 
             const magnetX = px * 14; 
             const magnetY = py * 14; 
+            const rotateX = py * -10;
+            const rotateY = px * 10;
 
-            card.style.transform = `translate3d(${magnetX}px, ${magnetY}px, 0) scale3d(1.02, 1.02, 1.02)`;
+            card.style.transform = `perspective(1000px) translate3d(${magnetX}px, ${magnetY}px, 0) scale3d(1.02, 1.02, 1.02) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
             card.style.setProperty('--glow-x', `${x}px`);
             card.style.setProperty('--glow-y', `${y}px`);
             card.style.setProperty('--glow-opacity', '1');
@@ -1768,6 +1835,85 @@
 
         document.addEventListener('click', initAudio, { once: true });
         document.addEventListener('mousemove', initAudio, { once: true }); // A lot of browsers accept mousemove for resuming now if preceded by interaction.
+
+        // -------------------------------------------------------------
+        // Live Timezone Widget (Singapore)
+        // -------------------------------------------------------------
+        const timeEl = document.getElementById('live-time');
+        if (timeEl) {
+          setInterval(() => {
+            const date = new Date();
+            const options = { timeZone: 'Asia/Singapore', hour12: true, hour: 'numeric', minute: '2-digit', second: '2-digit' };
+            timeEl.textContent = new Intl.DateTimeFormat('en-US', options).format(date);
+          }, 1000);
+        }
+
+        // -------------------------------------------------------------
+        // Secret "ODOO" Keyboard Easter Egg (Hacker Terminal Effect)
+        // -------------------------------------------------------------
+        let keyBuffer = '';
+        const secretCode = 'ODOO';
+        
+        window.addEventListener('keydown', (e) => {
+          keyBuffer += e.key.toUpperCase();
+          if (keyBuffer.length > secretCode.length) {
+            keyBuffer = keyBuffer.slice(-secretCode.length);
+          }
+          if (keyBuffer === secretCode) {
+            triggerEasterEgg();
+            keyBuffer = ''; // reset
+          }
+        });
+
+        function triggerEasterEgg() {
+          const body = document.body;
+          // Invert all colors
+          body.style.transition = 'filter 0.5s ease';
+          body.style.filter = 'invert(1) hue-rotate(180deg)';
+          
+          // Add glitch class if we had one, or just spam random cipher text on a fixed overlay
+          const overlay = document.createElement('div');
+          overlay.className = 'fixed inset-0 z-[999999] pointer-events-none flex items-center justify-center overflow-hidden';
+          overlay.style.backgroundColor = 'rgba(0,0,0,0.1)';
+          
+          const text = document.createElement('div');
+          text.className = 'text-[#F97316] font-mono text-6xl md:text-9xl font-bold opacity-50 text-center uppercase mix-blend-difference';
+          text.textContent = 'SYSTEM OVERRIDE';
+          overlay.appendChild(text);
+          body.appendChild(overlay);
+
+          // Audio glitch
+          initAudio();
+          if (audioCtx) {
+             const osc = audioCtx.createOscillator();
+             osc.type = 'sawtooth';
+             osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+             osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.3);
+             
+             const gain = audioCtx.createGain();
+             gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+             gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+             
+             osc.connect(gain);
+             gain.connect(audioCtx.destination);
+             osc.start();
+             osc.stop(audioCtx.currentTime + 0.5);
+          }
+
+          // Randomly scramble tech tags rapidly
+          const tags = document.querySelectorAll('.flex-wrap > span.font-mono');
+          tags.forEach(tag => {
+            const original = tag.innerText;
+            tag.innerText = '!@#$%^&*()';
+            setTimeout(() => { tag.innerText = original; }, 2000);
+          });
+
+          // Reset after 3 seconds
+          setTimeout(() => {
+            body.style.filter = 'none';
+            overlay.remove();
+          }, 3000);
+        }
 
       });
     </script>
