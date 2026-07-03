@@ -1095,6 +1095,29 @@
     <div id="creative-cursor-ring" class="pointer-events-none fixed left-0 top-0 w-8 h-8 md:w-10 md:h-10 border border-[#F97316]/60 rounded-full z-[9999] opacity-0 hidden sm:flex items-center justify-center transition-colors duration-300 pointer-events-none mix-blend-difference"></div>
     <div id="creative-cursor-dot" class="pointer-events-none fixed left-0 top-0 w-1.5 h-1.5 md:w-2 md:h-2 bg-[#8B5CF6] rounded-full z-[10000] opacity-0 hidden sm:block pointer-events-none mix-blend-difference"></div>
 
+    <!-- Accidental Back / Leave Intent Overlay -->
+    <div id="leave-alert-overlay" class="fixed inset-0 z-[99999] bg-[#1a1a1a]/60 backdrop-blur-sm opacity-0 pointer-events-none flex items-center justify-center transition-opacity duration-500">
+      <div id="leave-alert-box" class="bg-[#f8f7f2] border border-[#1a1a1a]/10 rounded-2xl p-8 max-w-sm w-full mx-4 shadow-2xl transform scale-95 opacity-0 transition-all duration-500">
+        <div class="flex flex-col items-center text-center">
+          <div class="w-16 h-16 rounded-full bg-[#1a1a1a]/5 flex items-center justify-center mb-6">
+            <i data-lucide="info" class="w-8 h-8 text-[#1a1a1a]/60 animate-pulse"></i>
+          </div>
+          <h3 class="text-2xl font-semibold mb-3 font-serif text-[#1a1a1a]">Leaving so soon?</h3>
+          <p class="text-zinc-600 mb-8 text-sm leading-relaxed">
+            It looks like you might have accidentally swiped to go back or tried to leave the page while navigating.
+          </p>
+          <div class="flex gap-4 w-full">
+            <button id="stay-btn" class="flex-1 py-3 bg-[#1a1a1a] text-white rounded-full text-xs font-semibold tracking-wide uppercase hover:bg-black transition-colors">
+              Stay
+            </button>
+            <button id="leave-btn" class="flex-1 py-3 bg-white text-zinc-800 border border-[#1a1a1a]/20 rounded-full text-xs font-semibold tracking-wide uppercase hover:bg-zinc-50 transition-colors">
+              Leave
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Interactive Client-side Script Controls -->
     <script>
       // Register ScrollTrigger with GSAP on load
@@ -1547,6 +1570,43 @@
             }
           );
         }
+
+        // -------------------------------------------------------------
+        // Accidental Back Navigation / Swipe Interception
+        // -------------------------------------------------------------
+        let hasShownLeaveAlert = false;
+        
+        // Push a state so that when user hits 'Back' or swipes back, we get a popstate event instead of leaving
+        window.history.pushState({ customBackTrap: true }, "");
+        window.history.pushState({ customBackTrap: false }, ""); 
+
+        window.addEventListener('popstate', (e) => {
+          if (hasShownLeaveAlert) {
+            // Already saw alert, allow navigation to pass through
+            return;
+          }
+
+          // Show the custom alert
+          const overlay = document.getElementById('leave-alert-overlay');
+          const box = document.getElementById('leave-alert-box');
+          if (overlay && box) {
+            overlay.classList.remove('pointer-events-none', 'opacity-0');
+            box.classList.remove('scale-95', 'opacity-0');
+            hasShownLeaveAlert = true;
+          }
+        });
+
+        document.getElementById('stay-btn')?.addEventListener('click', () => {
+          const overlay = document.getElementById('leave-alert-overlay');
+          const box = document.getElementById('leave-alert-box');
+          overlay.classList.add('opacity-0', 'pointer-events-none');
+          box.classList.add('scale-95', 'opacity-0');
+        });
+
+        document.getElementById('leave-btn')?.addEventListener('click', () => {
+          hasShownLeaveAlert = true;
+          window.history.back(); // execute the actual back navigation
+        });
 
       });
     </script>
