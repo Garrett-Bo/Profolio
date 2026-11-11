@@ -18,11 +18,31 @@
     <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- Configure Tailwind theme to match standard React design tokens -->
+    <!-- Configure Tailwind theme with class-based dark mode & luxury design tokens -->
     <script>
       tailwind.config = {
+        darkMode: ['class', '.dark-theme'],
         theme: {
           extend: {
+            colors: {
+              terracotta: {
+                50: '#fff7ed',
+                100: '#ffedd5',
+                200: '#fed7aa',
+                300: '#fdba74',
+                400: '#fb923c',
+                500: '#f97316',
+                600: '#ea580c',
+                700: '#c2410c',
+                800: '#9a3412',
+                900: '#7c2d12',
+              },
+              iris: {
+                500: '#6366f1',
+                600: '#4f46e5',
+                700: '#4338ca',
+              }
+            },
             fontFamily: {
               sans: ['"Plus Jakarta Sans"', 'sans-serif'],
               display: ['"Playfair Display"', 'Georgia', 'serif'],
@@ -37,11 +57,45 @@
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300..900;1,300..900&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
 
+      /* ============================================================
+         Semantic Design Tokens & Surface Architecture
+         ============================================================ */
+      :root {
+        --bg-canvas: #f8f7f2;
+        --bg-surface: #ffffff;
+        --bg-surface-elevated: #fafaf8;
+        --bg-muted: #f1f0e8;
+        --text-primary: #1a1a1a;
+        --text-secondary: #52525b; /* 5.8:1 contrast on cream - WCAG AA Pass */
+        --text-muted: #71717a;
+        --border-subtle: rgba(26, 26, 26, 0.08);
+        --border-medium: rgba(26, 26, 26, 0.16);
+        --accent-primary: #c2410c; /* Refined Terracotta */
+        --accent-secondary: #4f46e5; /* Deep Slate Iris */
+        --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
+      }
+
+      html.dark-theme {
+        --bg-canvas: #0c0d0e;
+        --bg-surface: #141618;
+        --bg-surface-elevated: #1a1d20;
+        --bg-muted: #202327;
+        --text-primary: #f4f4f5;
+        --text-secondary: #a1a1aa; /* 6.1:1 contrast on dark - WCAG AA Pass */
+        --text-muted: #71717a;
+        --border-subtle: rgba(255, 255, 255, 0.08);
+        --border-medium: rgba(255, 255, 255, 0.16);
+        --accent-primary: #ea580c;
+        --accent-secondary: #818cf8;
+        --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      }
+
       html, body {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        background-color: #f8f7f2; /* Warm Editorial Cream */
-        color: #1a1a1a; /* Ink Charcoal */
-        overscroll-behavior-x: none; /* Prevent trackpad swipe navigation (back page) */
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        overscroll-behavior-x: none;
+        transition: background-color 0.3s ease, color 0.3s ease;
       }
 
       /* Lenis Base CSS */
@@ -66,24 +120,28 @@
         width: 5px;
         height: 5px;
       }
-
       ::-webkit-scrollbar-track {
-        background: #f1f0ea;
+        background: var(--bg-muted);
       }
-
       ::-webkit-scrollbar-thumb {
         background: #d1cfc4;
         border-radius: 9999px;
       }
-
+      html.dark-theme ::-webkit-scrollbar-thumb {
+        background: #3f3f46;
+      }
       ::-webkit-scrollbar-thumb:hover {
-        background: #1a1a1a;
+        background: var(--text-primary);
       }
 
       /* Highlight Selection */
       ::selection {
-        background-color: #8B5CF6;
-        color: #ffffff;
+        background: #1a1a1a;
+        color: #f8f7f2;
+      }
+      html.dark-theme ::selection {
+        background: #f4f4f5;
+        color: #0c0d0e;
       }
 
       /* Custom Editorial Styling Utilities */
@@ -101,12 +159,6 @@
         background-color: transparent !important;
       }
 
-      /* Text Selection Gradients */
-      ::selection {
-        background: #1a1a1a;
-        color: #f8f7f2;
-      }
-
       /* Custom Elastic Animation Timing Curve */
       .ease-elastic {
         transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
@@ -121,20 +173,133 @@
         animation: marquee 25s linear infinite;
       }
 
-      /* Hide Native Cursor when JS is active */
-      .hide-native-cursor,
-      .hide-native-cursor * {
-        cursor: none !important;
+      /* -------------------------------------------------------------
+         Card & Container Surface Overrides for Dark Mode
+         Ensures rich dark theme without destructive filter: invert(1)
+         ------------------------------------------------------------- */
+      html.dark-theme,
+      html.dark-theme body,
+      html.dark-theme #elegant-preloader,
+      html.dark-theme #education,
+      html.dark-theme #contact {
+        background-color: var(--bg-canvas) !important;
+        color: var(--text-primary) !important;
       }
 
-      /* Dark Mode Simple Inversion Trick */
-      html.dark-theme {
-        filter: invert(1) hue-rotate(180deg);
-        background-color: #f8f7f2;
+      html.dark-theme #toolkit,
+      html.dark-theme #projects-pin-trigger,
+      html.dark-theme footer {
+        background-color: var(--bg-muted) !important;
       }
-      html.dark-theme img, 
-      html.dark-theme canvas {
-        filter: invert(1) hue-rotate(180deg);
+
+      html.dark-theme header {
+        background-color: rgba(20, 22, 24, 0.85) !important;
+        border-color: var(--border-subtle) !important;
+      }
+
+      /* Elevated Card Surfaces (Project Cards, Toolkit Cards) */
+      html.dark-theme .bg-\[\#fafaf8\],
+      html.dark-theme .bg-white,
+      html.dark-theme .bg-white\/80,
+      html.dark-theme .bg-white\/50,
+      html.dark-theme .magnetic-card {
+        background-color: var(--bg-surface-elevated) !important;
+        border-color: var(--border-subtle) !important;
+      }
+
+      /* Nested Containers */
+      html.dark-theme .bg-\[\#f8f7f2\],
+      html.dark-theme .bg-\[\#f1f0e8\] {
+        background-color: var(--bg-surface) !important;
+        border-color: var(--border-subtle) !important;
+      }
+
+      /* Buttons & Interactive Controls */
+      html.dark-theme .magnetic-btn,
+      html.dark-theme #dark-mode-toggle,
+      html.dark-theme #mobile-menu-toggle,
+      html.dark-theme #scroll-top-btn {
+        background-color: var(--bg-surface-elevated) !important;
+        border-color: var(--border-subtle) !important;
+        color: var(--text-primary) !important;
+      }
+
+      /* Typography Contrast Inversion */
+      html.dark-theme .text-\[\#1a1a1a\],
+      html.dark-theme .text-zinc-950,
+      html.dark-theme .text-zinc-900,
+      html.dark-theme .text-zinc-800,
+      html.dark-theme .text-black {
+        color: var(--text-primary) !important;
+      }
+
+      html.dark-theme .text-zinc-700,
+      html.dark-theme .text-zinc-650,
+      html.dark-theme .text-zinc-\[650\],
+      html.dark-theme .text-zinc-600,
+      html.dark-theme .text-zinc-500 {
+        color: var(--text-secondary) !important;
+      }
+
+      html.dark-theme .text-zinc-400 {
+        color: var(--text-muted) !important;
+      }
+
+      /* Borders & Dividers */
+      html.dark-theme .border-\[\#1a1a1a\]\/10,
+      html.dark-theme .border-\[\#1a1a1a\]\/15,
+      html.dark-theme .border-\[\#1a1a1a\]\/20,
+      html.dark-theme .border-\[\#1a1a1a\]\/5,
+      html.dark-theme .border-black\/10,
+      html.dark-theme .border-black\/20,
+      html.dark-theme .border-black\/5 {
+        border-color: var(--border-subtle) !important;
+      }
+
+      html.dark-theme .border-\[\#1a1a1a\],
+      html.dark-theme .border-black {
+        border-color: var(--border-medium) !important;
+      }
+
+      /* Mobile Responsive Project Carousel (< 1024px) */
+      @media (max-width: 1023px) {
+        #projects-pin-trigger {
+          height: auto !important;
+          min-height: auto !important;
+          overflow: visible !important;
+          padding-top: 5rem;
+          padding-bottom: 5rem;
+        }
+        #horizontal-section {
+          display: flex !important;
+          flex-direction: row !important;
+          flex-wrap: nowrap !important;
+          overflow-x: auto !important;
+          scroll-snap-type: x mandatory;
+          -webkit-overflow-scrolling: touch;
+          gap: 1.5rem;
+          padding-left: 1.5rem;
+          padding-right: 1.5rem;
+          padding-bottom: 2rem;
+          width: 100% !important;
+          max-width: 100vw !important;
+        }
+        #horizontal-section > div {
+          scroll-snap-align: center;
+          flex-shrink: 0;
+        }
+        [id^="project-card-"] {
+          scroll-snap-align: center;
+          flex-shrink: 0;
+          width: 88vw !important;
+          max-width: 600px !important;
+          height: auto !important;
+          max-height: none !important;
+          overflow: visible !important;
+        }
+        #horizontal-scroll-hint {
+          display: none !important;
+        }
       }
     </style>
   </head>
@@ -176,27 +341,28 @@
     </div>
 
     <!-- Scroll Progress Bar -->
-    <div class="fixed top-0 left-0 h-[2px] bg-gradient-to-r from-[#8B5CF6] to-[#F97316] w-0 transition-all duration-75 origin-left z-[100]" id="scroll-progress"></div>
+    <div class="fixed top-0 left-0 h-[2px] bg-gradient-to-r from-[#4f46e5] to-[#c2410c] w-0 transition-all duration-75 origin-left z-[100]" id="scroll-progress"></div>
 
     <!-- Modern floating top bar for immersive brand context -->
-    <header class="fixed top-0 left-0 w-full z-50 px-6 py-4 md:px-12 flex justify-between items-center backdrop-blur-md bg-[#f8f7f2]/70 border-b border-[#1a1a1a]/10">
+    <header class="fixed top-0 left-0 w-full z-50 px-6 py-4 md:px-12 flex justify-between items-center backdrop-blur-md bg-[#f8f7f2]/80 border-b border-[#1a1a1a]/10">
       <div id="brand-signature" class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded bg-[#1a1a1a] flex items-center justify-center text-[#f8f7f2] font-semibold text-xs select-none" style="font-family: 'Playfair Display', serif;">
+        <a href="#" class="w-8 h-8 rounded bg-[#1a1a1a] flex items-center justify-center text-[#f8f7f2] font-semibold text-xs select-none shadow-sm transition-transform hover:scale-105" style="font-family: 'Playfair Display', serif;">
           BB
-        </div>
+        </a>
         <div class="flex flex-col">
           <span class="font-semibold tracking-wider text-sm text-[#1a1a1a]" style="font-family: 'Playfair Display', serif;">BO BO</span>
-          <span class="text-[10px] text-zinc-500 tracking-widest uppercase">ODOO ERP Business Analyst / Project Management Professional</span>
+          <span class="text-[10px] text-zinc-500 tracking-wider font-mono uppercase hidden sm:inline">ODOO ERP BA &amp; PROJECT COORDINATOR</span>
+          <span class="text-[9px] text-zinc-500 tracking-wider font-mono uppercase sm:hidden">ERP BA &amp; COORDINATOR</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-6">
-        <nav class="hidden md:flex items-center gap-8 text-xs tracking-wider uppercase text-zinc-500" style="font-family: 'Playfair Display', serif;">
-          <a href="#about" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Coordinates</a>
-          <a href="#toolkit" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Toolkit</a>
-          <a href="#projects" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Timeline</a>
-          <a href="#education" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Education</a>
-          <a href="#contact" class="hover:text-black transition-colors hover:border-b hover:border-black font-semibold">Contact</a>
+      <div class="flex items-center gap-4 md:gap-6">
+        <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-xs tracking-wider uppercase text-zinc-600 font-medium font-sans">
+          <a href="#about" class="hover:text-black transition-colors hover:border-b hover:border-black py-1">Coordinates</a>
+          <a href="#toolkit" class="hover:text-black transition-colors hover:border-b hover:border-black py-1">Toolkit</a>
+          <a href="#projects" class="hover:text-black transition-colors hover:border-b hover:border-black py-1">Timeline</a>
+          <a href="#education" class="hover:text-black transition-colors hover:border-b hover:border-black py-1">Education</a>
+          <a href="#contact" class="hover:text-black transition-colors hover:border-b hover:border-black py-1">Contact</a>
         </nav>
         
         <div class="hidden lg:flex items-center gap-2 pl-6 border-l border-[#1a1a1a]/10">
@@ -207,15 +373,53 @@
           </div>
         </div>
 
+        <!-- GitHub Profile Outbound Link -->
+        <a 
+          href="https://github.com/Garrett-Bo" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          class="flex items-center justify-center p-2 rounded-full border border-[#1a1a1a]/20 bg-white/60 hover:border-[#1a1a1a] text-zinc-800 transition-all shadow-sm hover:scale-105"
+          aria-label="GitHub Profile"
+          title="GitHub @Garrett-Bo"
+        >
+          <i data-lucide="github" class="w-4 h-4"></i>
+        </a>
+
+        <!-- Dark Mode Toggle Button -->
         <button 
           id="dark-mode-toggle"
-          class="flex items-center justify-center p-2 rounded-full border border-[#1a1a1a]/20 bg-white/50 hover:border-[#1a1a1a] text-black transition-all shadow-sm z-50 cursor-pointer"
+          class="flex items-center justify-center p-2 rounded-full border border-[#1a1a1a]/20 bg-white/60 hover:border-[#1a1a1a] text-zinc-800 transition-all shadow-sm z-50 cursor-pointer hover:scale-105"
+          aria-label="Toggle dark mode"
         >
           <i data-lucide="moon" class="w-4 h-4 toggle-icon-moon"></i>
           <i data-lucide="sun" class="w-4 h-4 hidden toggle-icon-sun"></i>
         </button>
+
+        <!-- Mobile Menu Toggle Button (Visible < 768px) -->
+        <button 
+          id="mobile-menu-toggle"
+          class="md:hidden flex items-center justify-center p-2 rounded-lg border border-[#1a1a1a]/20 bg-white/60 hover:border-[#1a1a1a] text-zinc-800 transition-colors cursor-pointer"
+          aria-label="Toggle navigation menu"
+        >
+          <i data-lucide="menu" class="w-5 h-5 menu-open-icon"></i>
+          <i data-lucide="x" class="w-5 h-5 menu-close-icon hidden"></i>
+        </button>
       </div>
     </header>
+
+    <!-- Mobile Navigation Drawer Overlay -->
+    <div id="mobile-menu-drawer" class="md:hidden fixed inset-x-0 top-[65px] bg-[#f8f7f2]/95 backdrop-blur-xl border-b border-[#1a1a1a]/10 px-6 py-6 transition-all duration-300 transform -translate-y-[150%] opacity-0 pointer-events-none z-40 shadow-xl">
+      <nav class="flex flex-col gap-4 text-xs font-semibold tracking-wider uppercase text-zinc-700">
+        <a href="#about" class="mobile-nav-link py-2 border-b border-zinc-200 hover:text-black transition-colors">Coordinates</a>
+        <a href="#toolkit" class="mobile-nav-link py-2 border-b border-zinc-200 hover:text-black transition-colors">Agile Toolkit</a>
+        <a href="#projects" class="mobile-nav-link py-2 border-b border-zinc-200 hover:text-black transition-colors">Global Missions &amp; Flagship</a>
+        <a href="#education" class="mobile-nav-link py-2 border-b border-zinc-200 hover:text-black transition-colors">Education &amp; Credentials</a>
+        <a href="#contact" class="mobile-nav-link py-2 border-b border-zinc-200 hover:text-black transition-colors">Contact</a>
+        <a href="https://github.com/Garrett-Bo" target="_blank" rel="noopener noreferrer" class="mobile-nav-link py-2 flex items-center gap-2 text-zinc-950 font-bold">
+          <i data-lucide="github" class="w-4 h-4"></i> GitHub: @Garrett-Bo
+        </a>
+      </nav>
+    </div>
 
     <!-- 
       -----------------------------------------------------------------------------
@@ -250,18 +454,18 @@
 
       <!-- Secondary Title Highlight -->
       <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-6xl reveal-sub opacity-0 lg:pl-12">
-        <p class="lg:col-span-6 text-base sm:text-lg md:text-xl text-zinc-700 font-light leading-relaxed">
-          A professional synthesis of <strong class="font-semibold text-black">Odoo ERP project management</strong>, systematic <strong class="font-semibold text-black">business process mapping</strong>, and targeted <strong class="font-semibold text-[#8B5CF6]">UI/UX design validation</strong>. Connecting client requirements to stable system architecture.
+        <p class="lg:col-span-6 text-base sm:text-lg md:text-xl text-zinc-700 dark:text-zinc-300 font-light leading-relaxed">
+          A professional synthesis of <strong class="font-semibold text-black dark:text-white">Odoo ERP project management</strong>, systematic <strong class="font-semibold text-black dark:text-white">business process mapping</strong>, and targeted <strong class="font-semibold text-[#4f46e5] dark:text-[#818cf8]">UI/UX design validation</strong>. Connecting client requirements to stable system architecture.
         </p>
 
-        <div class="lg:col-span-[5] lg:col-start-8 flex flex-col justify-center gap-4 border-l-2 border-[#1a1a1a]/20 pl-6 py-2">
-          <div class="flex items-center gap-3 text-xs text-zinc-600">
+        <div class="lg:col-span-[5] lg:col-start-8 flex flex-col justify-center gap-4 border-l-2 border-[#1a1a1a]/20 dark:border-white/20 pl-6 py-2">
+          <div class="flex items-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
             <i data-lucide="map-pin" class="w-4 h-4 text-zinc-400"></i>
-            <span class="tracking-wide text-zinc-650">Coordinates: Tamwe, Yangon, Myanmar</span>
+            <span class="tracking-wide text-zinc-600 dark:text-zinc-400">Coordinates: Tamwe, Yangon, Myanmar</span>
           </div>
-          <div class="flex items-center gap-3 text-xs text-zinc-600">
-            <i data-lucide="briefcase" class="w-4 h-4 text-[#F97316]"></i>
-            <span class="tracking-wide text-zinc-650 font-bold text-zinc-800">Active Track: ERP Project Coordinator & BA</span>
+          <div class="flex items-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
+            <i data-lucide="briefcase" class="w-4 h-4 text-[#c2410c] dark:text-[#f97316]"></i>
+            <span class="tracking-wide text-zinc-600 dark:text-zinc-400 font-bold text-zinc-800 dark:text-zinc-200">Active Track: ERP Project Coordinator &amp; BA</span>
           </div>
         </div>
       </div>
@@ -312,8 +516,8 @@
               An Agile Toolkit.
             </h2>
           </div>
-          <p class="text-sm text-zinc-600 max-w-md leading-relaxed">
-            Hover over cards below to test physical magnetic attraction dynamics and immersive accent glow responses designed specifically for system coordinators.
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 max-w-md leading-relaxed font-sans">
+            An integrated discipline combining agile product management, business process mapping, and rigorous UI/UX validation to ensure enterprise system reliability.
           </p>
         </div>
 
@@ -493,41 +697,190 @@
         >
           
           <!-- --------------------------------------- -->
+          <!-- GROUP 0: FLAGSHIP AI & FULL-STACK SAAS  -->
+          <!-- --------------------------------------- -->
+          <div class="w-[75vw] md:w-[35vw] lg:w-[25vw] max-w-[420px] flex-shrink-0 flex flex-col justify-center gap-4 pl-0 md:pl-12">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-amber-600/30 bg-amber-600/10 text-amber-800 dark:text-amber-400 text-[10px] font-mono tracking-widest uppercase w-max">
+              <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"></i> Flagship Architecture
+            </div>
+            <h3 class="text-3xl md:text-4xl font-bold text-[#1a1a1a] dark:text-zinc-100 tracking-tight" style="font-family: 'Playfair Display', serif;">
+              Full-Stack &amp;<br>AI SaaS Systems
+            </h3>
+            <div class="h-1 w-12 bg-amber-600 rounded-full mt-2"></div>
+            <p class="text-xs text-zinc-600 dark:text-zinc-400 font-sans leading-relaxed">
+              Production-grade distributed architecture combining Next.js 15, React 19, Supabase PostgreSQL, and Google Gemini AI sales automation.
+            </p>
+          </div>
+
+          <!-- FLAGSHIP PROJECT: Myanmar AI Social Commerce Hub -->
+          <div 
+            id="project-card-social-commerce-hub"
+            class="w-[88vw] md:w-[72vw] lg:w-[65vw] max-w-[920px] flex-shrink-0 flex flex-col h-auto bg-[#fafaf8] backdrop-blur-md rounded-2xl border-2 border-amber-500/40 p-5 md:p-10 relative overflow-x-hidden transition-all duration-300 shadow-[0_8px_30px_rgba(217,119,6,0.08)]"
+          >
+            <!-- Ambient subtle amber glow -->
+            <div class="absolute -top-1/4 -right-1/4 w-[380px] h-[380px] rounded-full blur-[110px] pointer-events-none opacity-15 bg-amber-500"></div>
+
+            <!-- Grid header details -->
+            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 md:mb-8 border-b border-black/10 dark:border-white/10 pb-6">
+              <div>
+                <div class="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <span class="text-amber-700 dark:text-amber-400 font-bold uppercase">FLAGSHIP REPOSITORY</span>
+                  <span>•</span>
+                  <span class="font-sans">Garrett-Bo // Open Source Architecture</span>
+                </div>
+                <h3 class="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight" style="font-family: 'Playfair Display', serif;">
+                  Myanmar AI Social Commerce Hub
+                </h3>
+                <p class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider mt-1 font-sans">
+                  Omnichannel Commerce SaaS &amp; Conversational Burmese AI Sales Agent
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <a 
+                  href="https://github.com/Garrett-Bo/myanmar-social-commerce-hub" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold tracking-wider uppercase border border-zinc-800 dark:border-zinc-200 bg-[#1a1a1a] dark:bg-white text-white dark:text-[#1a1a1a] hover:opacity-90 transition shadow-sm"
+                >
+                  <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                  <span>View Repository</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Project content split -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center lg:items-start grow">
+              
+              <!-- Left Column Description -->
+              <div class="lg:col-span-7 flex flex-col justify-between h-full">
+                <div>
+                  <!-- Role badge -->
+                  <div class="flex items-center gap-2 mb-3 bg-amber-500/10 border border-amber-500/20 px-2 md:px-3 py-1.5 rounded w-fit">
+                    <i data-lucide="code-2" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"></i>
+                    <span class="text-[9px] md:text-[10px] font-mono tracking-wider uppercase text-amber-900 dark:text-amber-300 font-bold">
+                      Role: Lead Architect &amp; Full-Stack Engineer
+                    </span>
+                  </div>
+
+                  <p class="text-sm md:text-base text-zinc-700 dark:text-zinc-300 font-light leading-relaxed mb-4">
+                    Architected an enterprise-grade omnichannel social commerce engine designed to eliminate inventory chaos and automate customer sales conversions across Facebook Messenger &amp; TikTok Shop in Myanmar.
+                  </p>
+
+                  <div class="space-y-2.5 mt-4">
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-amber-600 dark:text-amber-400"></i>
+                      <span class="text-[11px] md:text-xs leading-snug lg:leading-normal">
+                        <strong>Burmese Conversational AI</strong>: Powered by Google Gemini (<code class="font-mono text-[10px] bg-zinc-200 dark:bg-zinc-800 px-1 py-0.5 rounded">@google/genai</code>) to parse localized slang, extract customer phone/address entities, and auto-close sales.
+                      </span>
+                    </div>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-amber-600 dark:text-amber-400"></i>
+                      <span class="text-[11px] md:text-xs leading-snug lg:leading-normal">
+                        <strong>Multi-Tenant PostgreSQL Architecture</strong>: Supabase Row-Level Security (RLS) ensuring strict tenant isolation and sub-100ms query performance under concurrency.
+                      </span>
+                    </div>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-amber-600 dark:text-amber-400"></i>
+                      <span class="text-[11px] md:text-xs leading-snug lg:leading-normal">
+                        <strong>Atomic Inventory Reservation</strong>: Real-time locking queues to prevent live-stream overselling spikes during high-volume flash sales.
+                      </span>
+                    </div>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-amber-600 dark:text-amber-400"></i>
+                      <span class="text-[11px] md:text-xs leading-snug lg:leading-normal">
+                        <strong>Master Architecture Blueprint</strong>: Authored comprehensive 125KB specification (<code class="font-mono text-[10px] bg-zinc-200 dark:bg-zinc-800 px-1 py-0.5 rounded">MASTER_PLAN.md</code>) and end-to-end test infrastructure.
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column Stats & Tech Stack tags -->
+              <div class="lg:col-span-5 flex flex-col justify-between h-full border-t lg:border-t-0 lg:border-l border-black/10 dark:border-white/10 pt-4 lg:pt-0 lg:pl-8 mt-2 lg:mt-0">
+                
+                <!-- Highlight metrics box -->
+                <div class="mb-6 bg-[#f8f7f2] dark:bg-[#1a1d20] rounded-xl p-4 border border-[#1a1a1a]/10 dark:border-white/10">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400 block mb-1">
+                    ARCHITECTURE SPECIFICATION
+                  </span>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-3xl md:text-4xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400" style="font-family: 'Playfair Display', serif;">
+                      125 KB
+                    </span>
+                    <span class="text-[#1a1a1a] dark:text-zinc-200 text-xs font-semibold tracking-wide font-sans">
+                      Master Architecture Plan
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-[#1a1a1a]/60 dark:text-zinc-400 block mb-2">
+                    CUTTING-EDGE STACK
+                  </span>
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Next.js 15.2 App Router</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">React 19</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">TypeScript</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Supabase PostgreSQL</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Google GenAI SDK</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Tailwind CSS v4</span>
+                  </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-black/5 dark:border-white/5">
+                  <a 
+                    href="https://github.com/Garrett-Bo/myanmar-social-commerce-hub" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    class="text-xs font-mono text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1.5 font-bold"
+                  >
+                    <span>Inspect System Code &amp; Schema</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                  </a>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- --------------------------------------- -->
           <!-- GROUP 1: SINGAPORE & ITALY OPERATIONS   -->
           <!-- --------------------------------------- -->
           <div class="w-[70vw] md:w-[35vw] lg:w-[25vw] max-w-[400px] flex-shrink-0 flex flex-col justify-center gap-4 pl-0 md:pl-12">
-            <i data-lucide="map-pin" class="w-8 h-8 text-[#8B5CF6]"></i>
-            <h3 class="text-3xl md:text-4xl font-bold text-[#1a1a1a] tracking-tight" style="font-family: 'Playfair Display', serif;">Singapore & Italy<br>Operations</h3>
-            <div class="h-1 w-12 bg-[#F97316] rounded-full mt-2"></div>
+            <i data-lucide="map-pin" class="w-8 h-8 text-[#4f46e5]"></i>
+            <h3 class="text-3xl md:text-4xl font-bold text-[#1a1a1a] dark:text-zinc-100 tracking-tight" style="font-family: 'Playfair Display', serif;">Singapore &amp; Italy<br>Operations</h3>
+            <div class="h-1 w-12 bg-[#c2410c] rounded-full mt-2"></div>
           </div>
 
           <!-- PROJECT 1: Min Jiang Kueh Food Chain -->
           <div 
             id="project-card-min-jiang-kueh"
-            class="w-[85vw] md:w-[68vw] lg:w-[60vw] max-w-[850px] flex-shrink-0 flex flex-col h-auto max-h-[85vh] bg-[#fafaf8] backdrop-blur-md rounded-2xl border border-[#1a1a1a]/15 p-5 md:p-10 relative overflow-y-auto overflow-x-hidden transition-all duration-300 shadow-[0_4px_24px_rgba(26,26,26,0.03)] [&::-webkit-scrollbar]:hidden"
-            style="scrollbar-width: none;"
+            class="w-[85vw] md:w-[68vw] lg:w-[60vw] max-w-[850px] flex-shrink-0 flex flex-col h-auto bg-[#fafaf8] backdrop-blur-md rounded-2xl border border-[#1a1a1a]/15 p-5 md:p-10 relative overflow-x-hidden transition-all duration-300 shadow-[0_4px_24px_rgba(26,26,26,0.03)]"
           >
             <!-- Background gradient corresponding to theme -->
-            <div class="absolute -top-1/4 -right-1/4 w-[350px] h-[350px] rounded-full blur-[100px] pointer-events-none opacity-10 bg-[#F97316]"></div>
+            <div class="absolute -top-1/4 -right-1/4 w-[350px] h-[350px] rounded-full blur-[100px] pointer-events-none opacity-10 bg-[#c2410c]"></div>
 
             <!-- Grid header details -->
-            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 md:mb-8 border-b border-black/10 pb-6">
+            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 md:mb-8 border-b border-black/10 dark:border-white/10 pb-6">
               <div>
-                <div class="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-wider text-zinc-500">
+                <div class="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-wider text-zinc-500 dark:text-zinc-400">
                   <span>Singapore</span>
                   <span>•</span>
-                  <span class="text-zinc-[650] font-sans">GCA Yangon // 2024 – 2026</span>
+                  <span class="text-zinc-600 dark:text-zinc-400 font-sans">GCA Yangon // 2024 – 2026</span>
                 </div>
-                <h3 class="text-2xl md:text-3xl font-extrabold text-zinc-900 tracking-tight leading-tight" style="font-family: 'Playfair Display', serif;">
+                <h3 class="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight" style="font-family: 'Playfair Display', serif;">
                   Min Jiang Kueh Food Chain
                 </h3>
-                <p class="text-xs md:text-sm font-medium text-zinc-600 uppercase tracking-wider mt-1 font-sans">
-                  Enterprise Odoo Setup & Multi-Outlet Integration
+                <p class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider mt-1 font-sans">
+                  Enterprise Odoo Setup &amp; Multi-Outlet Integration
                 </p>
               </div>
 
-              <span class="inline-block px-3 py-1 rounded-sm text-[10px] font-mono tracking-widest uppercase border bg-[#F97316]/5 border-[#F97316]/30 text-[#F97316]">
-                Retail POS & Logistics
+              <span class="inline-block px-3 py-1 rounded-sm text-[10px] font-mono tracking-widest uppercase border bg-[#c2410c]/5 border-[#c2410c]/30 text-[#c2410c] dark:text-[#ea580c]">
+                Retail POS &amp; Logistics
               </span>
             </div>
 
@@ -539,27 +892,27 @@
                 <div>
                   <!-- Active coordinator role stamp -->
                   <div class="flex items-center gap-2 mb-3 bg-zinc-150/80 border border-black/5 px-2 md:px-3 py-1.5 rounded w-fit">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 text-[#F97316]"></i>
-                    <span class="text-[9px] md:text-[10px] font-mono tracking-wider uppercase text-zinc-700 font-bold">
-                      Role: Odoo Project Coordinator & BA
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-[#c2410c]"></i>
+                    <span class="text-[9px] md:text-[10px] font-mono tracking-wider uppercase text-zinc-700 dark:text-zinc-300 font-bold">
+                      Role: Odoo Project Coordinator &amp; BA
                     </span>
                   </div>
 
-                  <p class="text-sm md:text-base text-zinc-700 font-light leading-relaxed mb-4">
+                  <p class="text-sm md:text-base text-zinc-700 dark:text-zinc-300 font-light leading-relaxed mb-4">
                     Led the comprehensive Odoo POS, central inventory management, and Tenet SFTP system integration for a traditional food chain across 21 active commercial outlets. Handled direct configurations and technical vendor communications.
                   </p>
 
                   <div class="space-y-2 mt-4">
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#F97316]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#c2410c]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal">Successfully integrated Odoo POS with Adyen Payment Gateway and secure payment terminals</span>
                     </div>
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#F97316]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#c2410c]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Developed stable landlord SFTP configurations and automated schedule transfers for 15+ shopping malls</span>
                     </div>
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#F97316]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#c2410c]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Coordinated local and offshore team members to ensure a seamless, on-time go-live launch</span>
                     </div>
                   </div>
@@ -567,32 +920,32 @@
               </div>
 
               <!-- Right Column Stats & Tech Stack tags -->
-              <div class="lg:col-span-5 flex flex-col justify-between h-full border-t lg:border-t-0 lg:border-l border-black/10 pt-4 lg:pt-0 lg:pl-8 mt-2 lg:mt-0">
+              <div class="lg:col-span-5 flex flex-col justify-between h-full border-t lg:border-t-0 lg:border-l border-black/10 dark:border-white/10 pt-4 lg:pt-0 lg:pl-8 mt-2 lg:mt-0">
                 
                 <!-- Unique Highlight metric -->
-                <div class="mb-6 bg-[#f8f7f2] rounded-xl p-4 border border-[#1a1a1a]/10">
-                  <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 block mb-1">
+                <div class="mb-6 bg-[#f8f7f2] dark:bg-[#1a1d20] rounded-xl p-4 border border-[#1a1a1a]/10 dark:border-white/10">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400 block mb-1">
                     KEY DELIVERABLE METRIC
                   </span>
                   <div class="flex items-baseline gap-2">
-                    <span class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#F97316]" style="font-family: 'Playfair Display', serif;">
+                    <span class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#c2410c] dark:text-[#ea580c]" style="font-family: 'Playfair Display', serif;">
                       21
                     </span>
-                    <span class="text-[#1a1a1a] text-xs font-semibold tracking-wide font-sans">
+                    <span class="text-[#1a1a1a] dark:text-zinc-200 text-xs font-semibold tracking-wide font-sans">
                       Active Retail Outlets
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <span class="text-[10px] font-mono uppercase tracking-widest text-[#1a1a1a]/60 block mb-2">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-[#1a1a1a]/60 dark:text-zinc-400 block mb-2">
                     STACK COORDINATION
                   </span>
                   <div class="flex flex-wrap gap-1.5">
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Odoo POS & Inventory</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Adyen Payment Gateway</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Tenet Landlord SFTP</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Vendor Relations</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Odoo POS &amp; Inventory</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Adyen Payment Gateway</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Tenet Landlord SFTP</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Vendor Relations</span>
                   </div>
                 </div>
 
@@ -605,30 +958,29 @@
           <!-- PROJECT 2: Fleet Telematics Platform -->
           <div 
             id="project-card-vehicle-tracking"
-            class="w-[85vw] md:w-[68vw] lg:w-[60vw] max-w-[850px] flex-shrink-0 flex flex-col h-auto max-h-[85vh] bg-[#fafaf8] backdrop-blur-md rounded-2xl border border-[#1a1a1a]/15 p-5 md:p-10 relative overflow-y-auto overflow-x-hidden transition-all duration-300 shadow-[0_4px_24px_rgba(26,26,26,0.03)] [&::-webkit-scrollbar]:hidden"
-            style="scrollbar-width: none;"
+            class="w-[85vw] md:w-[68vw] lg:w-[60vw] max-w-[850px] flex-shrink-0 flex flex-col h-auto bg-[#fafaf8] backdrop-blur-md rounded-2xl border border-[#1a1a1a]/15 p-5 md:p-10 relative overflow-x-hidden transition-all duration-300 shadow-[0_4px_24px_rgba(26,26,26,0.03)]"
           >
             <!-- Background gradient corresponding to theme -->
-            <div class="absolute -top-1/4 -right-1/4 w-[350px] h-[350px] rounded-full blur-[100px] pointer-events-none opacity-10 bg-[#8B5CF6]"></div>
+            <div class="absolute -top-1/4 -right-1/4 w-[350px] h-[350px] rounded-full blur-[100px] pointer-events-none opacity-10 bg-[#4f46e5]"></div>
 
             <!-- Grid header details -->
-            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 md:mb-8 border-b border-black/10 pb-6">
+            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 md:mb-8 border-b border-black/10 dark:border-white/10 pb-6">
               <div>
-                <div class="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-wider text-zinc-500">
+                <div class="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-wider text-zinc-500 dark:text-zinc-400">
                   <span>Singapore // Italy</span>
                   <span>•</span>
-                  <span class="text-zinc-[650] font-sans">Global Connect Asia // 2024 – 2026</span>
+                  <span class="text-zinc-600 dark:text-zinc-400 font-sans">Global Connect Asia // 2024 – 2026</span>
                 </div>
-                <h3 class="text-2xl md:text-3xl font-extrabold text-zinc-900 tracking-tight leading-tight" style="font-family: 'Playfair Display', serif;">
+                <h3 class="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight" style="font-family: 'Playfair Display', serif;">
                   Fleet Telematics Platform
                 </h3>
-                <p class="text-xs md:text-sm font-medium text-zinc-600 uppercase tracking-wider mt-1 font-sans">
+                <p class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider mt-1 font-sans">
                   Cross-Border Event Vehicle Fleet Tracker
                 </p>
               </div>
 
-              <span class="inline-block px-3 py-1 rounded-sm text-[10px] font-mono tracking-widest uppercase border bg-[#8B5CF6]/5 border-[#8B5CF6]/30 text-[#8B5CF6]">
-                IoT & Telematics
+              <span class="inline-block px-3 py-1 rounded-sm text-[10px] font-mono tracking-widest uppercase border bg-[#4f46e5]/5 border-[#4f46e5]/30 text-[#4f46e5] dark:text-[#818cf8]">
+                IoT &amp; Telematics
               </span>
             </div>
 
@@ -640,27 +992,27 @@
                 <div>
                   <!-- Active coordinator role stamp -->
                   <div class="flex items-center gap-2 mb-3 bg-zinc-150/80 border border-black/5 px-2 md:px-3 py-1.5 rounded w-fit">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 text-[#8B5CF6]"></i>
-                    <span class="text-[9px] md:text-[10px] font-mono tracking-wider uppercase text-zinc-700 font-bold">
-                      Role: Project Coordinator & BA
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-[#4f46e5]"></i>
+                    <span class="text-[9px] md:text-[10px] font-mono tracking-wider uppercase text-zinc-700 dark:text-zinc-300 font-bold">
+                      Role: Project Coordinator &amp; BA
                     </span>
                   </div>
 
-                  <p class="text-sm md:text-base text-zinc-700 font-light leading-relaxed mb-4">
+                  <p class="text-sm md:text-base text-zinc-700 dark:text-zinc-300 font-light leading-relaxed mb-4">
                     Coordinated cross-functional product teams (offshore—Singapore/Italy) for the research, design, and deployment of a vehicle tracking solution. Managed helpdesk coordination, multi-system QA, and production release guidelines.
                   </p>
 
                   <div class="space-y-2 mt-4">
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#8B5CF6]"></i>
-                      <span class="text-[11px] md:text-xs leading-snug lg:leading-normal">Acquired user requirement frameworks to drive UI/UX research & mockups in Figma</span>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#4f46e5]"></i>
+                      <span class="text-[11px] md:text-xs leading-snug lg:leading-normal">Acquired user requirement frameworks to drive UI/UX research &amp; mockups in Figma</span>
                     </div>
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#8B5CF6]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#4f46e5]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Managed direct system helpdesk support and escalated cross-platform tickets</span>
                     </div>
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#8B5CF6]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#4f46e5]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Guaranteed system quality control and standard production deployment safety compliance</span>
                     </div>
                   </div>
@@ -668,32 +1020,32 @@
               </div>
 
               <!-- Right Column Stats & Tech Stack tags -->
-              <div class="lg:col-span-5 flex flex-col justify-between h-full border-t lg:border-t-0 lg:border-l border-black/10 pt-4 lg:pt-0 lg:pl-8 mt-2 lg:mt-0">
+              <div class="lg:col-span-5 flex flex-col justify-between h-full border-t lg:border-t-0 lg:border-l border-black/10 dark:border-white/10 pt-4 lg:pt-0 lg:pl-8 mt-2 lg:mt-0">
                 
                 <!-- Unique Highlight metric -->
-                <div class="mb-6 bg-[#f8f7f2] rounded-xl p-4 border border-[#1a1a1a]/10">
-                  <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 block mb-1">
+                <div class="mb-6 bg-[#f8f7f2] dark:bg-[#1a1d20] rounded-xl p-4 border border-[#1a1a1a]/10 dark:border-white/10">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400 block mb-1">
                     KEY DELIVERABLE METRIC
                   </span>
                   <div class="flex items-baseline gap-2">
-                    <span class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#8B5CF6]" style="font-family: 'Playfair Display', serif;">
+                    <span class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#4f46e5] dark:text-[#818cf8]" style="font-family: 'Playfair Display', serif;">
                       100%
                     </span>
-                    <span class="text-[#1a1a1a] text-xs font-semibold tracking-wide font-sans">
+                    <span class="text-[#1a1a1a] dark:text-zinc-200 text-xs font-semibold tracking-wide font-sans">
                       Deployment Checklist Compliance
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <span class="text-[10px] font-mono uppercase tracking-widest text-[#1a1a1a]/60 block mb-2">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-[#1a1a1a]/60 dark:text-zinc-400 block mb-2">
                     STACK COORDINATION
                   </span>
                   <div class="flex flex-wrap gap-1.5">
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Figma Prototyping</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Scrum / Jira Management</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">API Integrations</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Quality Assurance</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Figma Prototyping</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Scrum / Jira Management</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">API Integrations</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Quality Assurance</span>
                   </div>
                 </div>
 
@@ -707,38 +1059,37 @@
           <!-- GROUP 2: MALAYSIA OPERATIONS            -->
           <!-- --------------------------------------- -->
           <div class="w-[70vw] md:w-[35vw] lg:w-[25vw] max-w-[400px] flex-shrink-0 flex flex-col justify-center gap-4 pl-0 md:pl-12">
-            <i data-lucide="map-pin" class="w-8 h-8 text-[#8B5CF6]"></i>
-            <h3 class="text-3xl md:text-4xl font-bold text-[#1a1a1a] tracking-tight" style="font-family: 'Playfair Display', serif;">Malaysia<br>Operations</h3>
-            <div class="h-1 w-12 bg-[#F97316] rounded-full mt-2"></div>
+            <i data-lucide="map-pin" class="w-8 h-8 text-[#4f46e5]"></i>
+            <h3 class="text-3xl md:text-4xl font-bold text-[#1a1a1a] dark:text-zinc-100 tracking-tight" style="font-family: 'Playfair Display', serif;">Malaysia<br>Operations</h3>
+            <div class="h-1 w-12 bg-[#c2410c] rounded-full mt-2"></div>
           </div>
 
           <!-- PROJECT 3: Home Appliance Trading ERP -->
           <div 
             id="project-card-home-appliance-erp"
-            class="w-[85vw] md:w-[68vw] lg:w-[60vw] max-w-[850px] flex-shrink-0 flex flex-col h-auto max-h-[85vh] bg-[#fafaf8] backdrop-blur-md rounded-2xl border border-[#1a1a1a]/15 p-5 md:p-10 relative overflow-y-auto overflow-x-hidden transition-all duration-300 shadow-[0_4px_24px_rgba(26,26,26,0.03)] [&::-webkit-scrollbar]:hidden"
-            style="scrollbar-width: none;"
+            class="w-[85vw] md:w-[68vw] lg:w-[60vw] max-w-[850px] flex-shrink-0 flex flex-col h-auto bg-[#fafaf8] backdrop-blur-md rounded-2xl border border-[#1a1a1a]/15 p-5 md:p-10 relative overflow-x-hidden transition-all duration-300 shadow-[0_4px_24px_rgba(26,26,26,0.03)]"
           >
             <!-- Background gradient corresponding to theme -->
-            <div class="absolute -top-1/4 -right-1/4 w-[350px] h-[350px] rounded-full blur-[100px] pointer-events-none opacity-10 bg-[#F97316]"></div>
+            <div class="absolute -top-1/4 -right-1/4 w-[350px] h-[350px] rounded-full blur-[100px] pointer-events-none opacity-10 bg-[#c2410c]"></div>
 
             <!-- Grid header details -->
-            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 md:mb-8 border-b border-black/10 pb-6">
+            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 md:mb-8 border-b border-black/10 dark:border-white/10 pb-6">
               <div>
-                <div class="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-wider text-zinc-500">
+                <div class="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-wider text-zinc-500 dark:text-zinc-400">
                   <span>Malaysia</span>
                   <span>•</span>
-                  <span class="text-zinc-[650] font-sans">GCA Remote // 2024 – 2026</span>
+                  <span class="text-zinc-600 dark:text-zinc-400 font-sans">GCA Remote // 2024 – 2026</span>
                 </div>
-                <h3 class="text-2xl md:text-3xl font-extrabold text-zinc-900 tracking-tight leading-tight" style="font-family: 'Playfair Display', serif;">
+                <h3 class="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight" style="font-family: 'Playfair Display', serif;">
                   Home Appliance Trading ERP
                 </h3>
-                <p class="text-xs md:text-sm font-medium text-zinc-600 uppercase tracking-wider mt-1 font-sans">
+                <p class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider mt-1 font-sans">
                   System Stabilization and Legacy Debt Management
                 </p>
               </div>
 
-              <span class="inline-block px-3 py-1 rounded-sm text-[10px] font-mono tracking-widest uppercase border bg-[#F97316]/5 border-[#F97316]/30 text-[#F97316]">
-                Trading & Operations
+              <span class="inline-block px-3 py-1 rounded-sm text-[10px] font-mono tracking-widest uppercase border bg-[#c2410c]/5 border-[#c2410c]/30 text-[#c2410c] dark:text-[#ea580c]">
+                Trading &amp; Operations
               </span>
             </div>
 
@@ -750,60 +1101,60 @@
                 <div>
                   <!-- Active coordinator role stamp -->
                   <div class="flex items-center gap-2 mb-3 bg-zinc-150/80 border border-black/5 px-2 md:px-3 py-1.5 rounded w-fit">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 text-[#F97316]"></i>
-                    <span class="text-[9px] md:text-[10px] font-mono tracking-wider uppercase text-zinc-700 font-bold">
-                      Role: Account Manager & BA
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-[#c2410c]"></i>
+                    <span class="text-[9px] md:text-[10px] font-mono tracking-wider uppercase text-zinc-700 dark:text-zinc-300 font-bold">
+                      Role: Account Manager &amp; BA
                     </span>
                   </div>
 
-                  <p class="text-sm md:text-base text-zinc-700 font-light leading-relaxed mb-4">
+                  <p class="text-sm md:text-base text-zinc-700 dark:text-zinc-300 font-light leading-relaxed mb-4">
                     Acted as corporate account manager and core Business Analyst to stabilize a complex Odoo instance for a regional trading firm. Resolved deep technical and logical debt to pave the way for succeeding operational phases.
                   </p>
 
                   <div class="space-y-2 mt-4">
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#F97316]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#c2410c]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Directly analyzed old ledger structures and corrected database system mismatch issues</span>
                     </div>
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#F97316]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#c2410c]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Supervised customer helpdesk escalations and compiled thorough production deployment logs</span>
                     </div>
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#F97316]"></i>
-                      <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Serrated communication gaps between client executives and remote software engineers</span>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#c2410c]"></i>
+                      <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Bridged communication gaps between client executives and remote software engineers</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               <!-- Right Column Stats & Tech Stack tags -->
-              <div class="lg:col-span-5 flex flex-col justify-between h-full border-t lg:border-t-0 lg:border-l border-black/10 pt-4 lg:pt-0 lg:pl-8 mt-2 lg:mt-0">
+              <div class="lg:col-span-5 flex flex-col justify-between h-full border-t lg:border-t-0 lg:border-l border-black/10 dark:border-white/10 pt-4 lg:pt-0 lg:pl-8 mt-2 lg:mt-0">
                 
                 <!-- Unique Highlight metric -->
-                <div class="mb-6 bg-[#f8f7f2] rounded-xl p-4 border border-[#1a1a1a]/10">
-                  <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 block mb-1">
+                <div class="mb-6 bg-[#f8f7f2] dark:bg-[#1a1d20] rounded-xl p-4 border border-[#1a1a1a]/10 dark:border-white/10">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400 block mb-1">
                     KEY DELIVERABLE METRIC
                   </span>
                   <div class="flex items-baseline gap-2">
-                    <span class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#F97316]" style="font-family: 'Playfair Display', serif;">
+                    <span class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#c2410c] dark:text-[#ea580c]" style="font-family: 'Playfair Display', serif;">
                       0
                     </span>
-                    <span class="text-[#1a1a1a] text-xs font-semibold tracking-wide font-sans">
+                    <span class="text-[#1a1a1a] dark:text-zinc-200 text-xs font-semibold tracking-wide font-sans">
                       Critical Post-Stabilization Blocker Incidents
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <span class="text-[10px] font-mono uppercase tracking-widest text-[#1a1a1a]/60 block mb-2">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-[#1a1a1a]/60 dark:text-zinc-400 block mb-2">
                     STACK COORDINATION
                   </span>
                   <div class="flex flex-wrap gap-1.5">
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Odoo ERP Optimization</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">SLA Administration</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Change Management</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Database Audit</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Odoo ERP Optimization</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">SLA Administration</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Change Management</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Database Audit</span>
                   </div>
                 </div>
 
@@ -817,37 +1168,36 @@
           <!-- GROUP 3: FRANCE OPERATIONS              -->
           <!-- --------------------------------------- -->
           <div class="w-[70vw] md:w-[35vw] lg:w-[25vw] max-w-[400px] flex-shrink-0 flex flex-col justify-center gap-4 pl-0 md:pl-12">
-            <i data-lucide="map-pin" class="w-8 h-8 text-[#8B5CF6]"></i>
-            <h3 class="text-3xl md:text-4xl font-bold text-[#1a1a1a] tracking-tight" style="font-family: 'Playfair Display', serif;">France // Hybrid<br>Operations</h3>
-            <div class="h-1 w-12 bg-[#F97316] rounded-full mt-2"></div>
+            <i data-lucide="map-pin" class="w-8 h-8 text-[#4f46e5]"></i>
+            <h3 class="text-3xl md:text-4xl font-bold text-[#1a1a1a] dark:text-zinc-100 tracking-tight" style="font-family: 'Playfair Display', serif;">France // Hybrid<br>Operations</h3>
+            <div class="h-1 w-12 bg-[#c2410c] rounded-full mt-2"></div>
           </div>
 
           <!-- PROJECT 4: EU NGO Collaboration Media Platform -->
           <div 
             id="project-card-ngo-france"
-            class="w-[85vw] md:w-[68vw] lg:w-[60vw] max-w-[850px] flex-shrink-0 flex flex-col h-auto max-h-[85vh] bg-[#fafaf8] backdrop-blur-md rounded-2xl border border-[#1a1a1a]/15 p-5 md:p-10 relative overflow-y-auto overflow-x-hidden transition-all duration-300 shadow-[0_4px_24px_rgba(26,26,26,0.03)] [&::-webkit-scrollbar]:hidden"
-            style="scrollbar-width: none;"
+            class="w-[85vw] md:w-[68vw] lg:w-[60vw] max-w-[850px] flex-shrink-0 flex flex-col h-auto bg-[#fafaf8] backdrop-blur-md rounded-2xl border border-[#1a1a1a]/15 p-5 md:p-10 relative overflow-x-hidden transition-all duration-300 shadow-[0_4px_24px_rgba(26,26,26,0.03)]"
           >
             <!-- Background gradient corresponding to theme -->
-            <div class="absolute -top-1/4 -right-1/4 w-[350px] h-[350px] rounded-full blur-[100px] pointer-events-none opacity-10 bg-[#8B5CF6]"></div>
+            <div class="absolute -top-1/4 -right-1/4 w-[350px] h-[350px] rounded-full blur-[100px] pointer-events-none opacity-10 bg-[#4f46e5]"></div>
 
             <!-- Grid header details -->
-            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 md:mb-8 border-b border-black/10 pb-6">
+            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 md:mb-8 border-b border-black/10 dark:border-white/10 pb-6">
               <div>
-                <div class="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-wider text-zinc-500">
+                <div class="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-wider text-zinc-500 dark:text-zinc-400">
                   <span>France // Hybrid</span>
                   <span>•</span>
-                  <span class="text-zinc-[650] font-sans">EU-Wide Coalition // 2024 – 2026</span>
+                  <span class="text-zinc-600 dark:text-zinc-400 font-sans">EU-Wide Coalition // 2024 – 2026</span>
                 </div>
-                <h3 class="text-2xl md:text-3xl font-extrabold text-zinc-900 tracking-tight leading-tight" style="font-family: 'Playfair Display', serif;">
+                <h3 class="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight" style="font-family: 'Playfair Display', serif;">
                   EU NGO Collaboration Media platform
                 </h3>
-                <p class="text-xs md:text-sm font-medium text-zinc-600 uppercase tracking-wider mt-1 font-sans">
+                <p class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider mt-1 font-sans">
                   Friendly User Training and UI/UX Strategy
                 </p>
               </div>
 
-              <span class="inline-block px-3 py-1 rounded-sm text-[10px] font-mono tracking-widest uppercase border bg-[#8B5CF6]/5 border-[#8B5CF6]/30 text-[#8B5CF6]">
+              <span class="inline-block px-3 py-1 rounded-sm text-[10px] font-mono tracking-widest uppercase border bg-[#4f46e5]/5 border-[#4f46e5]/30 text-[#4f46e5] dark:text-[#818cf8]">
                 Social Sector Tech
               </span>
             </div>
@@ -860,27 +1210,27 @@
                 <div>
                   <!-- Active coordinator role stamp -->
                   <div class="flex items-center gap-2 mb-3 bg-zinc-150/80 border border-black/5 px-2 md:px-3 py-1.5 rounded w-fit">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 text-[#8B5CF6]"></i>
-                    <span class="text-[9px] md:text-[10px] font-mono tracking-wider uppercase text-zinc-700 font-bold">
-                      Role: System Coordinator & Designer
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-[#4f46e5]"></i>
+                    <span class="text-[9px] md:text-[10px] font-mono tracking-wider uppercase text-zinc-700 dark:text-zinc-300 font-bold">
+                      Role: System Coordinator &amp; Designer
                     </span>
                   </div>
 
-                  <p class="text-sm md:text-base text-zinc-700 font-light leading-relaxed mb-4">
+                  <p class="text-sm md:text-base text-zinc-700 dark:text-zinc-300 font-light leading-relaxed mb-4">
                     Managed user onboarding and designed clean, highly accessible mobile and desktop interfaces in Figma. Coordinated digital training sessions to onboard international NGO delegates across varied technical fluencies.
                   </p>
 
                   <div class="space-y-2 mt-4">
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#8B5CF6]"></i>
-                      <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans font-sans">Designed responsive, elegant layout designs in Figma with interactive walkthrough blueprints</span>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#4f46e5]"></i>
+                      <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Designed responsive, elegant layout designs in Figma with interactive walkthrough blueprints</span>
                     </div>
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#8B5CF6]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#4f46e5]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Trained and onboarded non-technical volunteers on complex contact and newsletter management setups</span>
                     </div>
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#8B5CF6]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#4f46e5]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Successfully mapped delegate permission boundaries into system configuration guides</span>
                     </div>
                   </div>
@@ -888,32 +1238,32 @@
               </div>
 
               <!-- Right Column Stats & Tech Stack tags -->
-              <div class="lg:col-span-5 flex flex-col justify-between h-full border-t lg:border-t-0 lg:border-l border-black/10 pt-4 lg:pt-0 lg:pl-8 mt-2 lg:mt-0">
+              <div class="lg:col-span-5 flex flex-col justify-between h-full border-t lg:border-t-0 lg:border-l border-black/10 dark:border-white/10 pt-4 lg:pt-0 lg:pl-8 mt-2 lg:mt-0">
                 
                 <!-- Unique Highlight metric -->
-                <div class="mb-6 bg-[#f8f7f2] rounded-xl p-4 border border-[#1a1a1a]/10">
-                  <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 block mb-1">
+                <div class="mb-6 bg-[#f8f7f2] dark:bg-[#1a1d20] rounded-xl p-4 border border-[#1a1a1a]/10 dark:border-white/10">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400 block mb-1">
                     KEY DELIVERABLE METRIC
                   </span>
                   <div class="flex items-baseline gap-2">
-                    <span class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#8B5CF6]" style="font-family: 'Playfair Display', serif;">
+                    <span class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#4f46e5] dark:text-[#818cf8]" style="font-family: 'Playfair Display', serif;">
                       100%
                     </span>
-                    <span class="text-[#1a1a1a] text-xs font-semibold tracking-wide font-sans">
+                    <span class="text-[#1a1a1a] dark:text-zinc-200 text-xs font-semibold tracking-wide font-sans">
                       Organization Users
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <span class="text-[10px] font-mono uppercase tracking-widest text-[#1a1a1a]/60 block mb-2">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-[#1a1a1a]/60 dark:text-zinc-400 block mb-2">
                     STACK COORDINATION
                   </span>
                   <div class="flex flex-wrap gap-1.5">
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Figma UI/UX Design</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Stakeholder Training Guides</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Digital Onboarding</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Information Architecture</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Figma UI/UX Design</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Stakeholder Training Guides</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Digital Onboarding</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Information Architecture</span>
                   </div>
                 </div>
 
@@ -927,37 +1277,36 @@
           <!-- GROUP 4: MYANMAR OPERATIONS             -->
           <!-- --------------------------------------- -->
           <div class="w-[70vw] md:w-[35vw] lg:w-[25vw] max-w-[400px] flex-shrink-0 flex flex-col justify-center gap-4 pl-0 md:pl-12">
-            <i data-lucide="map-pin" class="w-8 h-8 text-[#8B5CF6]"></i>
-            <h3 class="text-3xl md:text-4xl font-bold text-[#1a1a1a] tracking-tight" style="font-family: 'Playfair Display', serif;">Myanmar<br>Operations</h3>
-            <div class="h-1 w-12 bg-[#F97316] rounded-full mt-2"></div>
+            <i data-lucide="map-pin" class="w-8 h-8 text-[#4f46e5]"></i>
+            <h3 class="text-3xl md:text-4xl font-bold text-[#1a1a1a] dark:text-zinc-100 tracking-tight" style="font-family: 'Playfair Display', serif;">Myanmar<br>Operations</h3>
+            <div class="h-1 w-12 bg-[#c2410c] rounded-full mt-2"></div>
           </div>
 
           <!-- PROJECT 5: Cross-Sector Local ERP Operations -->
           <div 
             id="project-card-local-based-erp"
-            class="w-[85vw] md:w-[68vw] lg:w-[60vw] max-w-[850px] flex-shrink-0 flex flex-col h-auto max-h-[85vh] bg-[#fafaf8] backdrop-blur-md rounded-2xl border border-[#1a1a1a]/15 p-5 md:p-10 relative overflow-y-auto overflow-x-hidden transition-all duration-300 shadow-[0_4px_24px_rgba(26,26,26,0.03)] [&::-webkit-scrollbar]:hidden"
-            style="scrollbar-width: none;"
+            class="w-[85vw] md:w-[68vw] lg:w-[60vw] max-w-[850px] flex-shrink-0 flex flex-col h-auto bg-[#fafaf8] backdrop-blur-md rounded-2xl border border-[#1a1a1a]/15 p-5 md:p-10 relative overflow-x-hidden transition-all duration-300 shadow-[0_4px_24px_rgba(26,26,26,0.03)]"
           >
             <!-- Background gradient corresponding to theme -->
-            <div class="absolute -top-1/4 -right-1/4 w-[350px] h-[350px] rounded-full blur-[100px] pointer-events-none opacity-10 bg-[#F97316]"></div>
+            <div class="absolute -top-1/4 -right-1/4 w-[350px] h-[350px] rounded-full blur-[100px] pointer-events-none opacity-10 bg-[#c2410c]"></div>
 
             <!-- Grid header details -->
-            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 md:mb-8 border-b border-black/10 pb-6">
+            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 md:mb-8 border-b border-black/10 dark:border-white/10 pb-6">
               <div>
-                <div class="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-wider text-zinc-500">
+                <div class="flex items-center gap-2 mb-2 font-mono text-[10px] tracking-wider text-zinc-500 dark:text-zinc-400">
                   <span>Myanmar (Local-Based)</span>
                   <span>•</span>
-                  <span class="text-zinc-[650] font-sans">Global Connect Asia // Local Ops</span>
+                  <span class="text-zinc-600 dark:text-zinc-400 font-sans">Global Connect Asia // Local Ops</span>
                 </div>
-                <h3 class="text-2xl md:text-3xl font-extrabold text-zinc-900 tracking-tight leading-tight" style="font-family: 'Playfair Display', serif;">
+                <h3 class="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight" style="font-family: 'Playfair Display', serif;">
                   Cross-Sector Local ERP Operations
                 </h3>
-                <p class="text-xs md:text-sm font-medium text-zinc-600 uppercase tracking-wider mt-1 font-sans">
-                  Non-Renewable Energy, Mobile Retail & Agriculture
+                <p class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-wider mt-1 font-sans">
+                  Non-Renewable Energy, Mobile Retail &amp; Agriculture
                 </p>
               </div>
 
-              <span class="inline-block px-3 py-1 rounded-sm text-[10px] font-mono tracking-widest uppercase border bg-[#F97316]/5 border-[#F97316]/30 text-[#F97316]">
+              <span class="inline-block px-3 py-1 rounded-sm text-[10px] font-mono tracking-widest uppercase border bg-[#c2410c]/5 border-[#c2410c]/30 text-[#c2410c] dark:text-[#ea580c]">
                 Multi-Sector Operations
               </span>
             </div>
@@ -970,27 +1319,27 @@
                 <div>
                   <!-- Active coordinator role stamp -->
                   <div class="flex items-center gap-2 mb-3 bg-zinc-150/80 border border-black/5 px-2 md:px-3 py-1.5 rounded w-fit">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 text-[#F97316]"></i>
-                    <span class="text-[9px] md:text-[10px] font-mono tracking-wider uppercase text-zinc-700 font-bold">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-[#c2410c]"></i>
+                    <span class="text-[9px] md:text-[10px] font-mono tracking-wider uppercase text-zinc-700 dark:text-zinc-300 font-bold">
                       Role: Customer Success Engineer
                     </span>
                   </div>
 
-                  <p class="text-sm md:text-base text-zinc-700 font-light leading-relaxed mb-4">
+                  <p class="text-sm md:text-base text-zinc-700 dark:text-zinc-300 font-light leading-relaxed mb-4">
                     Acted as a core customer success engineer to deploy and troubleshoot Odoo optimizations for various local sectors, including the non-renewable energy sector, mobile accessories retail, and agricultural machinery trading businesses.
                   </p>
 
                   <div class="space-y-2 mt-4">
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#F97316]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#c2410c]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Spearheaded Odoo optimizations to match domestic accounting standards</span>
                     </div>
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#F97316]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#c2410c]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Resolved technical complaints and escalated complex issues to development teams</span>
                     </div>
-                    <div class="flex items-start gap-2 text-xs text-zinc-[650]">
-                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#F97316]"></i>
+                    <div class="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mt-0.5 min-w-[14px] md:min-w-[16px] text-[#c2410c]"></i>
                       <span class="text-[11px] md:text-xs leading-snug lg:leading-normal font-sans">Maximized overall system usage via direct, hands-on user training programs</span>
                     </div>
                   </div>
@@ -998,32 +1347,32 @@
               </div>
 
               <!-- Right Column Stats & Tech Stack tags -->
-              <div class="lg:col-span-5 flex flex-col justify-between h-full border-t lg:border-t-0 lg:border-l border-black/10 pt-4 lg:pt-0 lg:pl-8 mt-2 lg:mt-0">
+              <div class="lg:col-span-5 flex flex-col justify-between h-full border-t lg:border-t-0 lg:border-l border-black/10 dark:border-white/10 pt-4 lg:pt-0 lg:pl-8 mt-2 lg:mt-0">
                 
                 <!-- Unique Highlight metric -->
-                <div class="mb-6 bg-[#f8f7f2] rounded-xl p-4 border border-[#1a1a1a]/10">
-                  <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 block mb-1">
+                <div class="mb-6 bg-[#f8f7f2] dark:bg-[#1a1d20] rounded-xl p-4 border border-[#1a1a1a]/10 dark:border-white/10">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400 block mb-1">
                     KEY DELIVERABLE METRIC
                   </span>
                   <div class="flex items-baseline gap-2">
-                    <span class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#F97316]" style="font-family: 'Playfair Display', serif;">
+                    <span class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#c2410c] dark:text-[#ea580c]" style="font-family: 'Playfair Display', serif;">
                       100%
                     </span>
-                    <span class="text-[#1a1a1a] text-xs font-semibold tracking-wide font-sans">
+                    <span class="text-[#1a1a1a] dark:text-zinc-200 text-xs font-semibold tracking-wide font-sans">
                       Local System Optimization
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <span class="text-[10px] font-mono uppercase tracking-widest text-[#1a1a1a]/60 block mb-2">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-[#1a1a1a]/60 dark:text-zinc-400 block mb-2">
                     STACK COORDINATION
                   </span>
                   <div class="flex flex-wrap gap-1.5">
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Odoo Optimization</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Helpdesk Support</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">User Training</span>
-                    <span class="px-2.5 py-1 bg-white text-zinc-800 rounded text-[10px] border border-black/10 font-mono hover:border-black/30 transition shadow-sm">Incident Triage</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Odoo Optimization</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Helpdesk Support</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">User Training</span>
+                    <span class="px-2.5 py-1 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded text-[10px] border border-black/10 dark:border-white/10 font-mono shadow-sm">Incident Triage</span>
                   </div>
                 </div>
 
@@ -1059,50 +1408,50 @@
             Education.
           </h2>
           <div class="space-y-6">
-            <div class="group relative pl-6 border-l-2 border-black/10 hover:border-[#8B5CF6] transition-colors edu-animate">
-              <div class="absolute -left-[5px] top-1 w-2 h-2 rounded-full border-2 border-white bg-black group-hover:bg-[#8B5CF6] transition-colors"></div>
-              <span class="text-[10px] font-mono text-zinc-500 font-semibold tracking-wider block mb-1">Oct 2024 – Present</span>
-              <h4 class="font-bold text-zinc-900 mb-1 text-lg leading-tight" style="font-family: 'Playfair Display', serif;">Bachelor of Arts in Business Management</h4>
-              <p class="text-xs text-zinc-650 font-sans leading-relaxed">Yangon University of Economics (Third Year)</p>
+            <div class="group relative pl-6 border-l-2 border-black/10 dark:border-white/10 hover:border-[#4f46e5] transition-colors edu-animate">
+              <div class="absolute -left-[5px] top-1 w-2 h-2 rounded-full border-2 border-white dark:border-zinc-900 bg-black dark:bg-white group-hover:bg-[#4f46e5] transition-colors"></div>
+              <span class="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 font-semibold tracking-wider block mb-1">Oct 2024 – Present</span>
+              <h4 class="font-bold text-zinc-900 dark:text-zinc-100 mb-1 text-lg leading-tight" style="font-family: 'Playfair Display', serif;">Bachelor of Arts in Business Management</h4>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400 font-sans leading-relaxed">Yangon University of Economics (Third Year)</p>
             </div>
-            <div class="group relative pl-6 border-l-2 border-black/10 hover:border-[#8B5CF6] transition-colors edu-animate">
-              <div class="absolute -left-[5px] top-1 w-2 h-2 rounded-full border-2 border-white bg-black group-hover:bg-[#8B5CF6] transition-colors"></div>
-              <span class="text-[10px] font-mono text-zinc-500 font-semibold tracking-wider block mb-1">2024 – 2027</span>
-              <h4 class="font-bold text-zinc-900 mb-1 text-lg leading-tight" style="font-family: 'Playfair Display', serif;">Diploma In Computing</h4>
-              <p class="text-xs text-zinc-650 font-sans leading-relaxed">KBTC School of IT, NCC Education (UK) – BSc (Hons) Business Computing and Information Systems</p>
+            <div class="group relative pl-6 border-l-2 border-black/10 dark:border-white/10 hover:border-[#4f46e5] transition-colors edu-animate">
+              <div class="absolute -left-[5px] top-1 w-2 h-2 rounded-full border-2 border-white dark:border-zinc-900 bg-black dark:bg-white group-hover:bg-[#4f46e5] transition-colors"></div>
+              <span class="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 font-semibold tracking-wider block mb-1">2024 – 2027</span>
+              <h4 class="font-bold text-zinc-900 dark:text-zinc-100 mb-1 text-lg leading-tight" style="font-family: 'Playfair Display', serif;">Diploma In Computing</h4>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400 font-sans leading-relaxed">KBTC School of IT, NCC Education (UK) – BSc (Hons) Business Computing and Information Systems</p>
             </div>
-            <div class="group relative pl-6 border-l-2 border-black/10 hover:border-[#8B5CF6] transition-colors edu-animate">
-              <div class="absolute -left-[5px] top-1 w-2 h-2 rounded-full border-2 border-white bg-black group-hover:bg-[#8B5CF6] transition-colors"></div>
-              <span class="text-[10px] font-mono text-zinc-500 font-semibold tracking-wider block mb-1">Jul 2023 – May 2024</span>
-              <h4 class="font-bold text-zinc-900 mb-1 text-lg leading-tight" style="font-family: 'Playfair Display', serif;">Diploma in Web Development</h4>
-              <p class="text-xs text-zinc-650 font-sans leading-relaxed">KMD Institute (All Distinctions)</p>
+            <div class="group relative pl-6 border-l-2 border-black/10 dark:border-white/10 hover:border-[#4f46e5] transition-colors edu-animate">
+              <div class="absolute -left-[5px] top-1 w-2 h-2 rounded-full border-2 border-white dark:border-zinc-900 bg-black dark:bg-white group-hover:bg-[#4f46e5] transition-colors"></div>
+              <span class="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 font-semibold tracking-wider block mb-1">Jul 2023 – May 2024</span>
+              <h4 class="font-bold text-zinc-900 dark:text-zinc-100 mb-1 text-lg leading-tight" style="font-family: 'Playfair Display', serif;">Diploma in Web Development</h4>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400 font-sans leading-relaxed">KMD Institute (All Distinctions)</p>
             </div>
           </div>
         </div>
 
         <div class="lg:col-span-7 flex flex-col justify-center">
-          <div class="bg-[#f8f7f2] rounded-2xl border border-[#1a1a1a]/5 p-8 md:p-12 relative overflow-hidden shadow-sm">
-             <div class="flex items-center gap-2 border-b border-black/10 pb-4 mb-8">
-               <i data-lucide="zap" class="w-5 h-5 text-[#F97316]"></i>
-               <span class="font-semibold tracking-wider text-zinc-950 text-xl font-display" style="font-family: 'Playfair Display', serif;">Soft Skills Matrix</span>
+          <div class="bg-[#f8f7f2] dark:bg-[#141618] rounded-2xl border border-[#1a1a1a]/5 dark:border-white/10 p-8 md:p-12 relative overflow-hidden shadow-sm">
+             <div class="flex items-center gap-2 border-b border-black/10 dark:border-white/10 pb-4 mb-8">
+               <i data-lucide="zap" class="w-5 h-5 text-[#c2410c] dark:text-[#ea580c]"></i>
+               <span class="font-semibold tracking-wider text-zinc-950 dark:text-zinc-100 text-xl font-display" style="font-family: 'Playfair Display', serif;">Soft Skills Matrix</span>
              </div>
              
              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
                <div class="soft-skill-animate">
-                 <h5 class="font-bold text-sm text-zinc-800 mb-2 border-l-2 border-[#8B5CF6] pl-2">Cross-Cultural Comm.</h5>
-                 <p class="text-xs text-zinc-600 leading-relaxed pl-2.5 font-sans">Bridging technical constraints between international teams across Singapore, Myanmar, and Europe.</p>
+                 <h5 class="font-bold text-sm text-zinc-800 dark:text-zinc-200 mb-2 border-l-2 border-[#4f46e5] pl-2">Cross-Cultural Comm.</h5>
+                 <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed pl-2.5 font-sans">Bridging technical constraints between international teams across Singapore, Myanmar, and Europe.</p>
                </div>
                <div class="soft-skill-animate">
-                 <h5 class="font-bold text-sm text-zinc-800 mb-2 border-l-2 border-[#F97316] pl-2">Stakeholder Management</h5>
-                 <p class="text-xs text-zinc-600 leading-relaxed pl-2.5 font-sans">Translating business pain points into executable ERP solutions and user training materials.</p>
+                 <h5 class="font-bold text-sm text-zinc-800 dark:text-zinc-200 mb-2 border-l-2 border-[#c2410c] pl-2">Stakeholder Management</h5>
+                 <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed pl-2.5 font-sans">Translating business pain points into executable ERP solutions and user training materials.</p>
                </div>
                <div class="soft-skill-animate">
-                 <h5 class="font-bold text-sm text-zinc-800 mb-2 border-l-2 border-[#8B5CF6] pl-2">Agile Adaptability</h5>
-                 <p class="text-xs text-zinc-600 leading-relaxed pl-2.5 font-sans">Navigating shifting requirements and prioritizing essential design/logic tickets within constraints.</p>
+                 <h5 class="font-bold text-sm text-zinc-800 dark:text-zinc-200 mb-2 border-l-2 border-[#4f46e5] pl-2">Agile Adaptability</h5>
+                 <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed pl-2.5 font-sans">Navigating shifting requirements and prioritizing essential design/logic tickets within constraints.</p>
                </div>
                <div class="soft-skill-animate">
-                 <h5 class="font-bold text-sm text-zinc-800 mb-2 border-l-2 border-[#F97316] pl-2">Analytical Workflows</h5>
-                 <p class="text-xs text-zinc-600 leading-relaxed pl-2.5 font-sans">Conducting root cause analysis on database mismatches and rectifying complex logical debt.</p>
+                 <h5 class="font-bold text-sm text-zinc-800 dark:text-zinc-200 mb-2 border-l-2 border-[#c2410c] pl-2">Analytical Workflows</h5>
+                 <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed pl-2.5 font-sans">Conducting root cause analysis on database mismatches and rectifying complex logical debt.</p>
                </div>
              </div>
           </div>
@@ -1119,17 +1468,17 @@
       <div class="max-w-4xl mx-auto text-center flex flex-col items-center">
         
         <div class="flex items-center justify-center gap-2 mb-6">
-          <div class="w-2 h-2 rounded-full bg-[#8B5CF6] animate-pulse"></div>
-          <span class="text-[10px] font-mono tracking-[0.3em] uppercase text-[#8B5CF6] font-bold">
+          <div class="w-2 h-2 rounded-full bg-[#4f46e5] animate-pulse"></div>
+          <span class="text-[10px] font-mono tracking-[0.3em] uppercase text-[#4f46e5] dark:text-[#818cf8] font-bold">
             Initiate Contact
           </span>
         </div>
 
-        <h2 class="text-4xl md:text-6xl font-extrabold text-zinc-900 tracking-tight leading-tight mb-8" style="font-family: 'Playfair Display', serif;">
+        <h2 class="text-4xl md:text-6xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight mb-8" style="font-family: 'Playfair Display', serif;">
           Ready to Connect.
         </h2>
 
-        <p class="text-sm md:text-base text-zinc-600 font-sans leading-relaxed mb-12 max-w-2xl">
+        <p class="text-sm md:text-base text-zinc-600 dark:text-zinc-400 font-sans leading-relaxed mb-12 max-w-2xl">
           Whether you need to architect an ERP operational pipeline, resolve technical logistics, or map cross-border business logic, I'm ready to synthesize requirements into stable solutions. Let's start the dialogue.
         </p>
 
@@ -1150,8 +1499,19 @@
             class="magnetic-btn bg-white hover:bg-zinc-50 text-zinc-800 border border-[#1a1a1a]/20 text-sm font-semibold tracking-wide uppercase px-8 py-4 rounded-full transition-all duration-300 shadow-sm hover:shadow-md flex items-center justify-center gap-3 w-full sm:w-auto"
             style="font-family: 'Playfair Display', serif;"
           >
-            <i data-lucide="external-link" class="w-4 h-4 pointer-events-none"></i>
+            <i data-lucide="linkedin" class="w-4 h-4 pointer-events-none"></i>
             <span class="pointer-events-none">Connect on LinkedIn</span>
+          </a>
+
+          <a 
+            href="https://github.com/Garrett-Bo"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="magnetic-btn bg-white hover:bg-zinc-50 text-zinc-800 border border-[#1a1a1a]/20 text-sm font-semibold tracking-wide uppercase px-8 py-4 rounded-full transition-all duration-300 shadow-sm hover:shadow-md flex items-center justify-center gap-3 w-full sm:w-auto"
+            style="font-family: 'Playfair Display', serif;"
+          >
+            <i data-lucide="github" class="w-4 h-4 pointer-events-none"></i>
+            <span class="pointer-events-none">Explore on GitHub</span>
           </a>
         </div>
 
@@ -1159,7 +1519,7 @@
     </section>
 
     <!-- Scroll To Top Button -->
-    <button id="scroll-to-top" class="fixed bottom-8 right-8 z-[90] w-12 h-12 rounded-full bg-[#1a1a1a] text-white flex items-center justify-center shadow-2xl opacity-0 translate-y-10 pointer-events-none transition-all duration-500 hover:scale-110 hover:bg-[#8B5CF6]">
+    <button id="scroll-to-top" class="fixed bottom-8 right-8 z-[90] w-12 h-12 rounded-full bg-[#1a1a1a] dark:bg-white text-white dark:text-[#1a1a1a] flex items-center justify-center shadow-2xl opacity-0 translate-y-10 pointer-events-none transition-all duration-500 hover:scale-110 hover:bg-[#4f46e5] cursor-pointer">
       <i data-lucide="arrow-up" class="w-5 h-5"></i>
     </button>
 
@@ -1169,10 +1529,21 @@
       -----------------------------------------------------------------------------
     -->
     <footer class="py-12 border-t border-[#1a1a1a]/10 bg-[#f1f0e8] relative z-20 font-sans">
-      <div class="max-w-6xl mx-auto px-6 md:px-12 flex items-center justify-center">
-        <p class="text-xs text-zinc-500 uppercase tracking-widest font-mono text-center">
-          &copy; Bo Bo
+      <div class="max-w-6xl mx-auto px-6 md:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-xs text-zinc-500 uppercase tracking-widest font-mono text-center sm:text-left">
+          &copy; Bo Bo • Creative Project Coordinator &amp; Full-Stack Builder
         </p>
+        <div class="flex items-center gap-6 text-xs font-mono text-zinc-500">
+          <a href="https://github.com/Garrett-Bo" target="_blank" rel="noopener noreferrer" class="hover:text-black dark:hover:text-white transition-colors flex items-center gap-1.5">
+            <i data-lucide="github" class="w-3.5 h-3.5"></i> GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/bo-garrett/" target="_blank" rel="noopener noreferrer" class="hover:text-black dark:hover:text-white transition-colors flex items-center gap-1.5">
+            <i data-lucide="linkedin" class="w-3.5 h-3.5"></i> LinkedIn
+          </a>
+          <a href="mailto:bo.garrett.bo@gmail.com" class="hover:text-black dark:hover:text-white transition-colors flex items-center gap-1.5">
+            <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email
+          </a>
+        </div>
       </div>
     </footer>
 
@@ -1211,36 +1582,80 @@
         gsap.ticker.lagSmoothing(0, 0);
 
         // -------------------------------------------------------------
-        // Dark Mode Toggle Logic
+        // Dark Mode Toggle Logic (with LocalStorage Memory)
         // -------------------------------------------------------------
         const darkModeToggle = document.getElementById('dark-mode-toggle');
         const moonIcon = document.querySelector('.toggle-icon-moon');
         const sunIcon = document.querySelector('.toggle-icon-sun');
 
+        const applyTheme = (isDark) => {
+          if (isDark) {
+            document.documentElement.classList.add('dark-theme');
+            moonIcon?.classList.add('hidden');
+            sunIcon?.classList.remove('hidden');
+          } else {
+            document.documentElement.classList.remove('dark-theme');
+            moonIcon?.classList.remove('hidden');
+            sunIcon?.classList.add('hidden');
+          }
+        };
+
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+
         if (darkModeToggle) {
           darkModeToggle.addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark-theme');
-            if (document.documentElement.classList.contains('dark-theme')) {
-              moonIcon.classList.add('hidden');
-              sunIcon.classList.remove('hidden');
-            } else {
-              moonIcon.classList.remove('hidden');
-              sunIcon.classList.add('hidden');
-            }
+            const isDark = !document.documentElement.classList.contains('dark-theme');
+            applyTheme(isDark);
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
           });
         }
 
         // -------------------------------------------------------------
-        // Creative Animated Cursor Logic
+        // Mobile Navigation Drawer Toggle
+        // -------------------------------------------------------------
+        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        const mobileMenuDrawer = document.getElementById('mobile-menu-drawer');
+        const menuOpenIcon = document.querySelector('.menu-open-icon');
+        const menuCloseIcon = document.querySelector('.menu-close-icon');
+
+        if (mobileMenuToggle && mobileMenuDrawer) {
+          const toggleMobileMenu = () => {
+            const isOpen = mobileMenuDrawer.classList.contains('opacity-100');
+            if (isOpen) {
+              mobileMenuDrawer.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+              mobileMenuDrawer.classList.add('opacity-0', '-translate-y-[150%]', 'pointer-events-none');
+              menuOpenIcon?.classList.remove('hidden');
+              menuCloseIcon?.classList.add('hidden');
+            } else {
+              mobileMenuDrawer.classList.remove('opacity-0', '-translate-y-[150%]', 'pointer-events-none');
+              mobileMenuDrawer.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+              menuOpenIcon?.classList.add('hidden');
+              menuCloseIcon?.classList.remove('hidden');
+            }
+          };
+
+          mobileMenuToggle.addEventListener('click', toggleMobileMenu);
+
+          document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+              mobileMenuDrawer.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+              mobileMenuDrawer.classList.add('opacity-0', '-translate-y-[150%]', 'pointer-events-none');
+              menuOpenIcon?.classList.remove('hidden');
+              menuCloseIcon?.classList.add('hidden');
+            });
+          });
+        }
+
+        // -------------------------------------------------------------
+        // Creative Ambient Cursor Logic (Retaining Native OS Cursor)
         // -------------------------------------------------------------
         if (window.matchMedia("(min-width: 1024px)").matches) {
           const cursorRing = document.getElementById('creative-cursor-ring');
           const cursorDot = document.getElementById('creative-cursor-dot');
           
           if (cursorRing && cursorDot) {
-            // Apply CSS class to hide native cursor
-            document.body.classList.add('hide-native-cursor');
-
             gsap.set(cursorRing, { xPercent: -50, yPercent: -50 });
             gsap.set(cursorDot, { xPercent: -50, yPercent: -50 });
 
@@ -1263,11 +1678,11 @@
               yToDot(e.clientY);
             });
 
-            // Hover effect for clickables
+            // Subtle hover scaling for interactive elements
             const clickables = document.querySelectorAll('a, button, .magnetic-card');
             clickables.forEach(el => {
               el.addEventListener('mouseenter', () => {
-                gsap.to(cursorRing, { scale: 1.5, borderColor: '#ffffff', backgroundColor: 'rgba(255, 255, 255, 0.2)', duration: 0.3 });
+                gsap.to(cursorRing, { scale: 1.4, borderColor: '#c2410c', backgroundColor: 'rgba(194, 65, 12, 0.08)', duration: 0.3 });
                 gsap.to(cursorDot, { scale: 0, duration: 0.3 });
               });
               el.addEventListener('mouseleave', () => {
@@ -1281,12 +1696,12 @@
             magneticBtns.forEach(btn => {
               btn.addEventListener('mousemove', (e) => {
                 const rect = btn.getBoundingClientRect();
-                const x = (e.clientX - rect.left - rect.width / 2) * 0.4;
-                const y = (e.clientY - rect.top - rect.height / 2) * 0.4;
-                gsap.to(btn, { x, y, duration: 0.5, ease: 'power3.out' });
+                const x = (e.clientX - rect.left - rect.width / 2) * 0.3;
+                const y = (e.clientY - rect.top - rect.height / 2) * 0.3;
+                gsap.to(btn, { x, y, duration: 0.4, ease: 'power3.out' });
               });
               btn.addEventListener('mouseleave', () => {
-                gsap.to(btn, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.3)' });
+                gsap.to(btn, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
               });
             });
 
@@ -1576,92 +1991,110 @@
         }
 
         // -------------------------------------------------------------
-        // Pinned Horizontal Scrub Gallery & Project Highlight Scrolling
+        // -------------------------------------------------------------
+        // Pinned Horizontal Scrub Gallery (Responsive GSAP matchMedia)
         // -------------------------------------------------------------
         const horizontalSection = document.getElementById('horizontal-section');
         const triggerRef = document.getElementById('projects-pin-trigger');
 
         if (horizontalSection && triggerRef) {
-          const getScrollAmount = () => {
-            return horizontalSection.scrollWidth - window.innerWidth;
-          };
+          const mm = gsap.matchMedia();
 
-          const horizontalTween = gsap.to(horizontalSection, {
-            x: () => -getScrollAmount(),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: triggerRef,
-              pin: true,
-              scrub: 1,
-              start: 'top top',
-              end: () => `+=${getScrollAmount()}`,
-              invalidateOnRefresh: true,
-              anticipatePin: 1,
-              onUpdate: (self) => {
-                // Creative Parallax on the glow orbs inside the cards
-                gsap.to('.absolute.rounded-full.blur-\\[100px\\]', {
-                  x: () => self.progress * 150,
-                  y: () => self.progress * 50,
-                  rotation: () => self.progress * 45,
-                  duration: 0.5,
-                  ease: 'power1.out'
-                });
-              },
-              onEnter: () => {
-                const hint = document.getElementById('horizontal-scroll-hint');
-                if (hint && !hint.dataset.shown) {
-                  hint.dataset.shown = 'true';
-                  hint.classList.remove('hidden');
-                  gsap.fromTo(hint, 
-                    { opacity: 0, scale: 0.95 }, 
-                    { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out' }
-                  );
-                  gsap.to(hint, { 
-                    opacity: 0, 
-                    scale: 0.95, 
-                    duration: 0.5, 
-                    delay: 1.5, 
-                    ease: 'power2.in', 
-                    onComplete: () => hint.classList.add('hidden') 
+          // Desktop & Large Viewports (>= 1024px): Pinned Scrub Gallery
+          mm.add("(min-width: 1024px)", () => {
+            const getScrollAmount = () => {
+              return horizontalSection.scrollWidth - window.innerWidth;
+            };
+
+            const horizontalTween = gsap.to(horizontalSection, {
+              x: () => -getScrollAmount(),
+              ease: 'none',
+              scrollTrigger: {
+                trigger: triggerRef,
+                pin: true,
+                scrub: 1,
+                start: 'top top',
+                end: () => `+=${getScrollAmount()}`,
+                invalidateOnRefresh: true,
+                anticipatePin: 1,
+                onUpdate: (self) => {
+                  gsap.to('.absolute.rounded-full.blur-\\[100px\\], .absolute.rounded-full.blur-\\[110px\\]', {
+                    x: () => self.progress * 150,
+                    y: () => self.progress * 50,
+                    rotation: () => self.progress * 45,
+                    duration: 0.5,
+                    ease: 'power1.out'
                   });
-                }
-              }
-            }
-          });
-
-          // Parallax background layer movement matching
-          gsap.to('.parallax-bg', {
-            x: () => -(getScrollAmount() * 0.4),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: triggerRef,
-              scrub: 1,
-              start: 'top top',
-              end: () => `+=${getScrollAmount()}`,
-              invalidateOnRefresh: true,
-            }
-          });
-
-          // Project cards sequential entrance scrubbing highlights
-          const projectIds = ['min-jiang-kueh', 'vehicle-tracking', 'home-appliance-erp', 'ngo-france', 'local-based-erp'];
-          projectIds.forEach((id) => {
-            const card = document.getElementById(`project-card-${id}`);
-            if (card) {
-              gsap.fromTo(card,
-                { y: 60, opacity: 0.7 },
-                {
-                  y: 0,
-                  opacity: 1,
-                  scrollTrigger: {
-                    trigger: card,
-                    containerAnimation: horizontalTween,
-                    start: 'left right-=100',
-                    end: 'center center',
-                    scrub: true,
+                },
+                onEnter: () => {
+                  const hint = document.getElementById('horizontal-scroll-hint');
+                  if (hint && !hint.dataset.shown) {
+                    hint.dataset.shown = 'true';
+                    hint.classList.remove('hidden');
+                    gsap.fromTo(hint, 
+                      { opacity: 0, scale: 0.95 }, 
+                      { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out' }
+                    );
+                    gsap.to(hint, { 
+                      opacity: 0, 
+                      scale: 0.95, 
+                      duration: 0.5, 
+                      delay: 1.5, 
+                      ease: 'power2.in', 
+                      onComplete: () => hint.classList.add('hidden') 
+                    });
                   }
                 }
-              );
-            }
+              }
+            });
+
+            // Parallax background layer movement matching
+            gsap.to('.parallax-bg', {
+              x: () => -(getScrollAmount() * 0.4),
+              ease: 'none',
+              scrollTrigger: {
+                trigger: triggerRef,
+                scrub: 1,
+                start: 'top top',
+                end: () => `+=${getScrollAmount()}`,
+                invalidateOnRefresh: true,
+              }
+            });
+
+            // Project cards sequential entrance scrubbing highlights
+            const projectIds = ['social-commerce-hub', 'min-jiang-kueh', 'vehicle-tracking', 'home-appliance-erp', 'ngo-france', 'local-based-erp'];
+            projectIds.forEach((id) => {
+              const card = document.getElementById(`project-card-${id}`);
+              if (card) {
+                gsap.fromTo(card,
+                  { y: 60, opacity: 0.7 },
+                  {
+                    y: 0,
+                    opacity: 1,
+                    scrollTrigger: {
+                      trigger: card,
+                      containerAnimation: horizontalTween,
+                      start: 'left right-=100',
+                      end: 'center center',
+                      scrub: true,
+                    }
+                  }
+                );
+              }
+            });
+          });
+
+          // Mobile & Tablet (< 1024px): Destroy Pinning & Clear Inline Styles
+          mm.add("(max-width: 1023px)", () => {
+            gsap.set([horizontalSection, '.parallax-bg'], { clearProps: "all" });
+
+            const projectIds = ['social-commerce-hub', 'min-jiang-kueh', 'vehicle-tracking', 'home-appliance-erp', 'ngo-france', 'local-based-erp'];
+            projectIds.forEach((id) => {
+              const card = document.getElementById(`project-card-${id}`);
+              if (card) {
+                gsap.set(card, { clearProps: "all", opacity: 1, y: 0 });
+              }
+            });
           });
         }
 
@@ -1697,19 +2130,19 @@
             const px = (x - centerX) / centerX;
             const py = (y - centerY) / centerY;
 
-            const magnetX = px * 14; 
-            const magnetY = py * 14; 
-            const rotateX = py * -10;
-            const rotateY = px * 10;
+            const magnetX = px * 10; 
+            const magnetY = py * 10; 
+            const rotateX = py * -6;
+            const rotateY = px * 6;
 
-            card.style.transform = `perspective(1000px) translate3d(${magnetX}px, ${magnetY}px, 0) scale3d(1.02, 1.02, 1.02) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            card.style.transform = `perspective(1000px) translate3d(${magnetX}px, ${magnetY}px, 0) scale3d(1.015, 1.015, 1.015) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
             card.style.setProperty('--glow-x', `${x}px`);
             card.style.setProperty('--glow-y', `${y}px`);
             card.style.setProperty('--glow-opacity', '1');
-            card.style.borderColor = color === 'orange' ? '#F97316' : '#8B5CF6';
+            card.style.borderColor = color === 'orange' ? '#c2410c' : '#4f46e5';
             card.style.boxShadow = color === 'orange' 
-              ? '0 10px 30px -10px rgba(249, 115, 22, 0.25)' 
-              : '0 10px 30px -10px rgba(139, 92, 246, 0.25)';
+              ? '0 10px 30px -10px rgba(194, 65, 12, 0.15)' 
+              : '0 10px 30px -10px rgba(79, 70, 229, 0.15)';
           });
 
           card.addEventListener('mouseleave', () => {
@@ -1793,126 +2226,17 @@
         });
 
         // -------------------------------------------------------------
-        // Subtle Sound Design (Web Audio API)
-        // -------------------------------------------------------------
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        let audioCtx;
-
-        function initAudio() {
-          if (!audioCtx && AudioContextClass) {
-            audioCtx = new AudioContextClass();
-          }
-        }
-
-        function playHoverSound() {
-          if (!audioCtx) return;
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          
-          const osc = audioCtx.createOscillator();
-          const gainNode = audioCtx.createGain();
-          
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(800, audioCtx.currentTime); 
-          osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
-          
-          gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-          gainNode.gain.linearRampToValueAtTime(0.03, audioCtx.currentTime + 0.01);
-          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
-          
-          osc.connect(gainNode);
-          gainNode.connect(audioCtx.destination);
-          
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.05);
-        }
-
-        document.querySelectorAll('a, button, .magnetic-card, .magnetic-btn, .hover-sound').forEach(el => {
-          el.addEventListener('mouseenter', () => {
-            initAudio();
-            playHoverSound();
-          });
-        });
-
-        document.addEventListener('click', initAudio, { once: true });
-        document.addEventListener('mousemove', initAudio, { once: true }); // A lot of browsers accept mousemove for resuming now if preceded by interaction.
-
-        // -------------------------------------------------------------
-        // Live Timezone Widget (Singapore)
+        // Live Timezone Widget (Singapore SGT)
         // -------------------------------------------------------------
         const timeEl = document.getElementById('live-time');
         if (timeEl) {
-          setInterval(() => {
+          const updateTime = () => {
             const date = new Date();
             const options = { timeZone: 'Asia/Singapore', hour12: true, hour: 'numeric', minute: '2-digit', second: '2-digit' };
             timeEl.textContent = new Intl.DateTimeFormat('en-US', options).format(date);
-          }, 1000);
-        }
-
-        // -------------------------------------------------------------
-        // Secret "ODOO" Keyboard Easter Egg (Hacker Terminal Effect)
-        // -------------------------------------------------------------
-        let keyBuffer = '';
-        const secretCode = 'ODOO';
-        
-        window.addEventListener('keydown', (e) => {
-          keyBuffer += e.key.toUpperCase();
-          if (keyBuffer.length > secretCode.length) {
-            keyBuffer = keyBuffer.slice(-secretCode.length);
-          }
-          if (keyBuffer === secretCode) {
-            triggerEasterEgg();
-            keyBuffer = ''; // reset
-          }
-        });
-
-        function triggerEasterEgg() {
-          const body = document.body;
-          // Invert all colors
-          body.style.transition = 'filter 0.5s ease';
-          body.style.filter = 'invert(1) hue-rotate(180deg)';
-          
-          // Add glitch class if we had one, or just spam random cipher text on a fixed overlay
-          const overlay = document.createElement('div');
-          overlay.className = 'fixed inset-0 z-[999999] pointer-events-none flex items-center justify-center overflow-hidden';
-          overlay.style.backgroundColor = 'rgba(0,0,0,0.1)';
-          
-          const text = document.createElement('div');
-          text.className = 'text-[#F97316] font-mono text-6xl md:text-9xl font-bold opacity-50 text-center uppercase mix-blend-difference';
-          text.textContent = 'SYSTEM OVERRIDE';
-          overlay.appendChild(text);
-          body.appendChild(overlay);
-
-          // Audio glitch
-          initAudio();
-          if (audioCtx) {
-             const osc = audioCtx.createOscillator();
-             osc.type = 'sawtooth';
-             osc.frequency.setValueAtTime(100, audioCtx.currentTime);
-             osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.3);
-             
-             const gain = audioCtx.createGain();
-             gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-             gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
-             
-             osc.connect(gain);
-             gain.connect(audioCtx.destination);
-             osc.start();
-             osc.stop(audioCtx.currentTime + 0.5);
-          }
-
-          // Randomly scramble tech tags rapidly
-          const tags = document.querySelectorAll('.flex-wrap > span.font-mono');
-          tags.forEach(tag => {
-            const original = tag.innerText;
-            tag.innerText = '!@#$%^&*()';
-            setTimeout(() => { tag.innerText = original; }, 2000);
-          });
-
-          // Reset after 3 seconds
-          setTimeout(() => {
-            body.style.filter = 'none';
-            overlay.remove();
-          }, 3000);
+          };
+          updateTime();
+          setInterval(updateTime, 1000);
         }
 
       });
